@@ -8,11 +8,15 @@ struct HomeView: View {
     @Query(sort: \PurchaseItem.createdAt, order: .reverse) private var items: [PurchaseItem]
 
     @State private var now = Date()
+    @State private var selectedItem: PurchaseItem?
+    @State private var isShowingSettings = false
+
+    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
 
     private let moneyFormatter = MoneyFormatter()
 
     private var summary: PurchaseSummary {
-        PurchaseItemService.summary(for: items, now: now)
+        PurchaseItemService.summary(for: items, now: now, currencyCode: defaultCurrencyCode)
     }
 
     private var waitingItems: [PurchaseItem] {
@@ -35,21 +39,29 @@ struct HomeView: View {
                         summaryGrid
                     }
 
-                    WaitingPurchasesView(items: waitingItems, now: now, onAddItem: onAddItem)
+                    WaitingPurchasesView(items: waitingItems, now: now, onAddItem: onAddItem, onOpen: openItem)
                 }
                 .padding(AppSpacing.md)
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .onAppear(perform: refresh)
+            .sheet(item: $selectedItem) { item in
+                ItemDetailView(item: item) {
+                    selectedItem = nil
+                }
+            }
+            .sheet(isPresented: $isShowingSettings) {
+                SettingsView()
+            }
         }
     }
 
     private var header: some View {
         HStack(spacing: AppSpacing.md) {
-            IconButton(systemName: "gearshape", accessibilityLabel: "Settings") {}
-                .disabled(true)
-                .opacity(0.45)
+            IconButton(systemName: "gearshape", accessibilityLabel: "Settings") {
+                isShowingSettings = true
+            }
 
             Spacer()
 
@@ -110,5 +122,9 @@ struct HomeView: View {
         } catch {
             assertionFailure("Failed to update purchase readiness: \(error)")
         }
+    }
+
+    private func openItem(_ item: PurchaseItem) {
+        selectedItem = item
     }
 }

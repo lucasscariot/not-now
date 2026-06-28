@@ -9,6 +9,8 @@ final class MoneyFormatterTests: XCTestCase {
         XCTAssertEqual(formatter.parseToMinorUnits("12.99"), 1_299)
         XCTAssertEqual(formatter.parseToMinorUnits("12,50"), 1_250)
         XCTAssertEqual(formatter.parseToMinorUnits("€ 3.40 EUR"), 340)
+        XCTAssertEqual(formatter.parseToMinorUnits("£ 3.40 GBP"), 340)
+        XCTAssertEqual(formatter.parseToMinorUnits("$ 3.40 USD"), 340)
     }
 
     func testRejectsInvalidAndNegativePrices() {
@@ -28,5 +30,10 @@ final class MoneyFormatterTests: XCTestCase {
         XCTAssertTrue(formatted.contains("12"))
         XCTAssertTrue(formatted.contains("99"))
         XCTAssertTrue(formatted.contains("€") || formatted.localizedCaseInsensitiveContains("EUR"))
+    }
+
+    func testCreatesEditableInputString() {
+        XCTAssertEqual(formatter.inputString(minorUnits: 1_299), "12.99")
+        XCTAssertEqual(formatter.inputString(minorUnits: nil), "")
     }
 }

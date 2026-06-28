@@ -5,9 +5,11 @@ struct AllItemsView: View {
     let onAddItem: () -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var router: AppRouter
     @Query(sort: \PurchaseItem.createdAt, order: .reverse) private var items: [PurchaseItem]
 
     @State private var now = Date()
+    @State private var selectedItem: PurchaseItem?
 
     private var readyItems: [PurchaseItem] {
         items
@@ -40,6 +42,7 @@ struct AllItemsView: View {
                         items: readyItems,
                         now: now,
                         showsDecisionActions: true,
+                        onOpen: openItem,
                         onBought: markBought,
                         onNotBought: markNotBought
                     )
@@ -48,21 +51,35 @@ struct AllItemsView: View {
                         title: "Waiting",
                         emptyMessage: "No items waiting right now.",
                         items: waitingItems,
-                        now: now
+                        now: now,
+                        onOpen: openItem
                     )
 
                     ItemSectionView(
                         title: "Decided",
                         emptyMessage: "Your decisions will show up here.",
                         items: decidedItems,
-                        now: now
+                        now: now,
+                        onOpen: openItem
                     )
                 }
                 .padding(AppSpacing.md)
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
-            .onAppear(perform: refresh)
+            .onAppear {
+                refresh()
+                openHighlightedItemIfNeeded()
+            }
+            .onChange(of: router.highlightedItemID) { _, highlightedItemID in
+                guard highlightedItemID != nil else { return }
+                openHighlightedItemIfNeeded()
+            }
+            .sheet(item: $selectedItem) { item in
+                ItemDetailView(item: item) {
+                    selectedItem = nil
+                }
+            }
         }
     }
 
@@ -135,5 +152,15 @@ struct AllItemsView: View {
     private func cancelReminder(for item: PurchaseItem) {
         guard let identifier = item.notificationIdentifier else { return }
         NotificationService.shared.cancelReminder(identifier: identifier)
+    }
+
+    private func openItem(_ item: PurchaseItem) {
+        selectedItem = item
+    }
+
+    private func openHighlightedItemIfNeeded() {
+        guard let highlightedItemID = router.highlightedItemID else { return }
+        selectedItem = items.first { $0.id == highlightedItemID }
+        router.highlightedItemID = nil
     }
 }

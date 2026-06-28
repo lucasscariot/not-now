@@ -4,6 +4,7 @@ struct WaitingPurchasesView: View {
     let items: [PurchaseItem]
     let now: Date
     let onAddItem: () -> Void
+    var onOpen: (PurchaseItem) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -19,7 +20,7 @@ struct WaitingPurchasesView: View {
             } else {
                 VStack(spacing: AppSpacing.md) {
                     ForEach(items) { item in
-                        PurchaseItemCard(item: item, now: now)
+                        PurchaseItemCard(item: item, now: now, onOpen: { onOpen(item) })
                     }
                 }
             }

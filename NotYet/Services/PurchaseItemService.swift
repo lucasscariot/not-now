@@ -1,9 +1,43 @@
 import Foundation
 import SwiftData
 
+struct ReminderTime: Equatable {
+    let hour: Int
+    let minute: Int
+
+    func scheduledDate(for baseDate: Date, calendar: Calendar = .current) -> Date {
+        var components = calendar.dateComponents([.year, .month, .day], from: baseDate)
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+
+        if let candidate = calendar.date(from: components), candidate >= baseDate {
+            return candidate
+        }
+
+        let matchingComponents = DateComponents(hour: hour, minute: minute, second: 0)
+        return calendar.nextDate(
+            after: baseDate,
+            matching: matchingComponents,
+            matchingPolicy: .nextTime,
+            direction: .forward
+        ) ?? baseDate
+    }
+
+    func date(on date: Date = Date(), calendar: Calendar = .current) -> Date {
+        var components = calendar.dateComponents([.year, .month, .day], from: date)
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+        return calendar.date(from: components) ?? date
+    }
+}
+
 enum PurchaseItemServiceError: LocalizedError, Equatable {
     case emptyTitle
     case negativePrice
+    case invalidURL
+    case itemAlreadyDecided
 
     var errorDescription: String? {
         switch self {
@@ -11,6 +45,10 @@ enum PurchaseItemServiceError: LocalizedError, Equatable {
             return "Add a title before starting the wait."
         case .negativePrice:
             return "Price cannot be negative."
+        case .invalidURL:
+            return "Enter a valid product link."
+        case .itemAlreadyDecided:
+            return "Decided items cannot be edited."
         }
     }
 }
@@ -18,6 +56,7 @@ enum PurchaseItemServiceError: LocalizedError, Equatable {
 @MainActor
 final class PurchaseItemService {
     private let context: ModelContext
+    private let defaultCurrencyCode = "EUR"
 
     init(context: ModelContext) {
         self.context = context
@@ -25,10 +64,16 @@ final class PurchaseItemService {
 
     @discardableResult
     func createItem(
+        id: UUID = UUID(),
         title: String,
         priceMinorUnits: Int?,
         currencyCode: String = "EUR",
         waitOption: WaitOption,
+        reminderTime: ReminderTime? = nil,
+        note: String? = nil,
+        productURLString: String? = nil,
+        imageFileNames: [String] = [],
+        motivationTags: [MotivationTag] = [],
         now: Date = Date()
     ) throws -> PurchaseItem {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,15 +81,21 @@ final class PurchaseItemService {
         if let priceMinorUnits, priceMinorUnits < 0 {
             throw PurchaseItemServiceError.negativePrice
         }
+        let readyAt = reminderTime?.scheduledDate(for: waitOption.readyDate(from: now)) ?? waitOption.readyDate(from: now)
 
         let item = PurchaseItem(
+            id: id,
             title: trimmedTitle,
             priceMinorUnits: priceMinorUnits,
-            currencyCode: currencyCode,
+            currencyCode: normalizedCurrencyCode(currencyCode),
             status: .waiting,
             waitOption: waitOption,
             createdAt: now,
-            readyAt: waitOption.readyDate(from: now)
+            readyAt: readyAt,
+            note: normalizedOptionalText(note),
+            productURLString: try normalizedProductURLString(productURLString),
+            imageFileNames: imageFileNames,
+            motivationTags: motivationTags
         )
 
         context.insert(item)
@@ -52,15 +103,57 @@ final class PurchaseItemService {
         return item
     }
 
+    func updateItem(
+        _ item: PurchaseItem,
+        title: String,
+        priceMinorUnits: Int?,
+        currencyCode: String,
+        waitOption: WaitOption,
+        updatesWaitWindow: Bool,
+        reminderTime: ReminderTime? = nil,
+        note: String?,
+        productURLString: String?,
+        imageFileNames: [String],
+        motivationTags: [MotivationTag],
+        now: Date = Date()
+    ) throws {
+        guard !item.status.isDecided else { throw PurchaseItemServiceError.itemAlreadyDecided }
+
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty else { throw PurchaseItemServiceError.emptyTitle }
+        if let priceMinorUnits, priceMinorUnits < 0 {
+            throw PurchaseItemServiceError.negativePrice
+        }
+
+        item.title = trimmedTitle
+        item.priceMinorUnits = priceMinorUnits
+        item.currencyCode = normalizedCurrencyCode(currencyCode)
+        item.note = normalizedOptionalText(note)
+        item.productURLString = try normalizedProductURLString(productURLString)
+        item.imageFileNames = imageFileNames
+        item.motivationTags = motivationTags
+
+        if updatesWaitWindow {
+            item.waitOption = waitOption
+            item.readyAt = reminderTime?.scheduledDate(for: waitOption.readyDate(from: now)) ?? waitOption.readyDate(from: now)
+            item.status = .waiting
+            item.decidedAt = nil
+        }
+
+        try context.save()
+    }
+
     func markBought(_ item: PurchaseItem, decidedAt: Date = Date()) throws {
         item.status = .bought
         item.decidedAt = decidedAt
+        item.notificationIdentifier = nil
         try context.save()
     }
 
     func markNotBought(_ item: PurchaseItem, decidedAt: Date = Date()) throws {
         item.status = .notBought
         item.decidedAt = decidedAt
+        item.notificationIdentifier = nil
         try context.save()
     }
 
@@ -79,7 +172,8 @@ final class PurchaseItemService {
         let boughtCount = items.filter { $0.status == .bought }.count
         let notBoughtItems = items.filter { $0.status == .notBought }
         let savedMinorUnits = notBoughtItems.reduce(0) { total, item in
-            total + (item.priceMinorUnits ?? 0)
+            guard item.currencyCode.uppercased() == currencyCode.uppercased() else { return total }
+            return total + (item.priceMinorUnits ?? 0)
         }
 
         return PurchaseSummary(
@@ -90,5 +184,31 @@ final class PurchaseItemService {
             savedMinorUnits: savedMinorUnits,
             currencyCode: currencyCode
         )
+    }
+
+    private func normalizedOptionalText(_ value: String?) -> String? {
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    private func normalizedCurrencyCode(_ currencyCode: String) -> String {
+        let trimmed = currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return trimmed.isEmpty ? defaultCurrencyCode : trimmed
+    }
+
+    private func normalizedProductURLString(_ value: String?) throws -> String? {
+        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else { return nil }
+
+        let candidate = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
+        guard let url = URL(string: candidate),
+              let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme),
+              url.host != nil
+        else {
+            throw PurchaseItemServiceError.invalidURL
+        }
+
+        return url.absoluteString
     }
 }

@@ -3,6 +3,9 @@ import SwiftUI
 struct PriceInputView: View {
     @Binding var value: String
     let isValid: Bool
+    var currencyCode = "EUR"
+
+    private let moneyFormatter = MoneyFormatter()
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -16,7 +19,7 @@ struct PriceInputView: View {
                     .font(.title3.weight(.semibold))
                     .accessibilityLabel("Price optional")
 
-                Text("€ EUR")
+                Text(moneyFormatter.currencyDisplay(currencyCode: currencyCode))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
             }

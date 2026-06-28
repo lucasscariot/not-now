@@ -14,11 +14,32 @@ struct MoneyFormatter {
         return formatter.string(from: number) ?? "\(currencyCode) \(number)"
     }
 
+    func inputString(minorUnits: Int?) -> String {
+        guard let minorUnits else { return "" }
+        return String(format: "%.2f", Double(minorUnits) / 100)
+    }
+
+    func currencyDisplay(currencyCode: String) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currencyCode
+
+        if let symbol = formatter.currencySymbol, !symbol.isEmpty, symbol != currencyCode {
+            return "\(symbol) \(currencyCode)"
+        }
+
+        return currencyCode
+    }
+
     func parseToMinorUnits(_ input: String) -> Int? {
         let cleanedInput = input
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "€", with: "")
+            .replacingOccurrences(of: "£", with: "")
+            .replacingOccurrences(of: "$", with: "")
             .replacingOccurrences(of: "EUR", with: "", options: .caseInsensitive)
+            .replacingOccurrences(of: "GBP", with: "", options: .caseInsensitive)
+            .replacingOccurrences(of: "USD", with: "", options: .caseInsensitive)
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: ",", with: ".")
 

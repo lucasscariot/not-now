@@ -17,5 +17,13 @@ final class WaitOptionTests: XCTestCase {
             WaitOption.sevenDays.readyDate(from: now),
             Date(timeIntervalSince1970: 7 * 24 * 60 * 60)
         )
+        XCTAssertEqual(
+            WaitOption.fourteenDays.readyDate(from: now),
+            Date(timeIntervalSince1970: 14 * 24 * 60 * 60)
+        )
+        XCTAssertEqual(
+            WaitOption.thirtyDays.readyDate(from: now),
+            Date(timeIntervalSince1970: 30 * 24 * 60 * 60)
+        )
     }
 }

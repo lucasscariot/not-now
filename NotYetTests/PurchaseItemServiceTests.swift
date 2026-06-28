@@ -12,16 +12,25 @@ final class PurchaseItemServiceTests: XCTestCase {
         let item = try service.createItem(
             title: "  Linen shirt  ",
             priceMinorUnits: 4_999,
+            currencyCode: "gbp",
             waitOption: .twentyFourHours,
+            note: "  Looks useful  ",
+            productURLString: "example.com/shirt",
+            imageFileNames: ["image-one.img"],
+            motivationTags: [.discount, .replacement],
             now: now
         )
 
         XCTAssertEqual(item.title, "Linen shirt")
         XCTAssertEqual(item.priceMinorUnits, 4_999)
-        XCTAssertEqual(item.currencyCode, "EUR")
+        XCTAssertEqual(item.currencyCode, "GBP")
         XCTAssertEqual(item.status, .waiting)
         XCTAssertEqual(item.waitOption, .twentyFourHours)
         XCTAssertEqual(item.readyAt, WaitOption.twentyFourHours.readyDate(from: now))
+        XCTAssertEqual(item.note, "Looks useful")
+        XCTAssertEqual(item.productURLString, "https://example.com/shirt")
+        XCTAssertEqual(item.imageFileNames, ["image-one.img"])
+        XCTAssertEqual(item.motivationTags, [.discount, .replacement])
         XCTAssertEqual(try fetchItems(from: context).count, 1)
     }
 
@@ -57,6 +66,99 @@ final class PurchaseItemServiceTests: XCTestCase {
 
         XCTAssertEqual(notBoughtItem.status, .notBought)
         XCTAssertEqual(notBoughtItem.decidedAt, notBoughtDate)
+    }
+
+    func testCreateItemAppliesReminderTimeAfterWaitWindow() throws {
+        let context = try makeContext()
+        let service = PurchaseItemService(context: context)
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 17, minute: 30))!
+        let reminderTime = ReminderTime(hour: 9, minute: 0)
+
+        let item = try service.createItem(
+            title: "Desk lamp",
+            priceMinorUnits: nil,
+            waitOption: .twentyFourHours,
+            reminderTime: reminderTime,
+            now: now
+        )
+
+        XCTAssertEqual(
+            item.readyAt,
+            calendar.date(from: DateComponents(year: 2026, month: 1, day: 3, hour: 9, minute: 0))
+        )
+    }
+
+    func testCreateItemRejectsInvalidProductURL() throws {
+        let context = try makeContext()
+        let service = PurchaseItemService(context: context)
+
+        XCTAssertThrowsError(
+            try service.createItem(
+                title: "Lamp",
+                priceMinorUnits: nil,
+                waitOption: .fiveDays,
+                productURLString: "not a url"
+            )
+        ) { error in
+            XCTAssertEqual(error as? PurchaseItemServiceError, .invalidURL)
+        }
+    }
+
+    func testUpdateItemEditsMetadataAndCanRestartWaitWindow() throws {
+        let context = try makeContext()
+        let service = PurchaseItemService(context: context)
+        let now = Date(timeIntervalSince1970: 60_000)
+        let item = try service.createItem(title: "Bag", priceMinorUnits: 8_000, waitOption: .fiveDays, now: now)
+
+        try service.updateItem(
+            item,
+            title: "  Better bag  ",
+            priceMinorUnits: 7_500,
+            currencyCode: "USD",
+            waitOption: .sevenDays,
+            updatesWaitWindow: true,
+            note: "  Check material  ",
+            productURLString: "https://example.com/bag",
+            imageFileNames: ["bag.img"],
+            motivationTags: [.excited, .workNeed],
+            now: now
+        )
+
+        XCTAssertEqual(item.title, "Better bag")
+        XCTAssertEqual(item.priceMinorUnits, 7_500)
+        XCTAssertEqual(item.currencyCode, "USD")
+        XCTAssertEqual(item.waitOption, .sevenDays)
+        XCTAssertEqual(item.readyAt, WaitOption.sevenDays.readyDate(from: now))
+        XCTAssertEqual(item.status, .waiting)
+        XCTAssertEqual(item.note, "Check material")
+        XCTAssertEqual(item.productURLString, "https://example.com/bag")
+        XCTAssertEqual(item.imageFileNames, ["bag.img"])
+        XCTAssertEqual(item.motivationTags, [.excited, .workNeed])
+    }
+
+    func testUpdateItemRejectsDecidedItems() throws {
+        let context = try makeContext()
+        let service = PurchaseItemService(context: context)
+        let item = try service.createItem(title: "Bag", priceMinorUnits: nil, waitOption: .fiveDays)
+        try service.markBought(item)
+
+        XCTAssertThrowsError(
+            try service.updateItem(
+                item,
+                title: "Bag",
+                priceMinorUnits: nil,
+                currencyCode: "EUR",
+                waitOption: .fiveDays,
+                updatesWaitWindow: false,
+                note: nil,
+                productURLString: nil,
+                imageFileNames: [],
+                motivationTags: []
+            )
+        ) { error in
+            XCTAssertEqual(error as? PurchaseItemServiceError, .itemAlreadyDecided)
+        }
     }
 
     func testSummaryCountsStatusesAndSavedAmount() {
@@ -99,7 +201,8 @@ final class PurchaseItemServiceTests: XCTestCase {
 
         let summary = PurchaseItemService.summary(
             for: [waiting, ready, bought, notBought, notBoughtWithoutPrice],
-            now: now
+            now: now,
+            currencyCode: "EUR"
         )
 
         XCTAssertEqual(summary.waitingCount, 1)
@@ -107,6 +210,32 @@ final class PurchaseItemServiceTests: XCTestCase {
         XCTAssertEqual(summary.boughtCount, 1)
         XCTAssertEqual(summary.notBoughtCount, 2)
         XCTAssertEqual(summary.savedMinorUnits, 5_000)
+    }
+
+    func testSummaryOnlySumsSavedAmountForSelectedCurrency() {
+        let now = Date(timeIntervalSince1970: 40_000)
+        let savedEUR = PurchaseItem(
+            title: "Skipped EUR",
+            priceMinorUnits: 5_000,
+            currencyCode: "EUR",
+            status: .notBought,
+            waitOption: .fiveDays,
+            readyAt: now
+        )
+        let savedGBP = PurchaseItem(
+            title: "Skipped GBP",
+            priceMinorUnits: 7_000,
+            currencyCode: "GBP",
+            status: .notBought,
+            waitOption: .fiveDays,
+            readyAt: now
+        )
+
+        let summary = PurchaseItemService.summary(for: [savedEUR, savedGBP], now: now, currencyCode: "GBP")
+
+        XCTAssertEqual(summary.notBoughtCount, 2)
+        XCTAssertEqual(summary.savedMinorUnits, 7_000)
+        XCTAssertEqual(summary.currencyCode, "GBP")
     }
 
     func testNotificationIdentifierPersists() throws {
@@ -119,6 +248,28 @@ final class PurchaseItemServiceTests: XCTestCase {
 
         let fetchedItem = try XCTUnwrap(fetchItems(from: context).first)
         XCTAssertEqual(fetchedItem.notificationIdentifier, "notification-id")
+    }
+
+    func testMetadataArraysDefaultToEmptyWhenRawStorageIsNil() {
+        let item = PurchaseItem(
+            title: "Existing item",
+            priceMinorUnits: nil,
+            status: .waiting,
+            waitOption: .fiveDays,
+            readyAt: Date()
+        )
+
+        item.imageFileNamesRawValue = nil
+        item.motivationTagsRawValue = nil
+
+        XCTAssertEqual(item.imageFileNames, [])
+        XCTAssertEqual(item.motivationTags, [])
+
+        item.imageFileNames = ["existing.img"]
+        item.motivationTags = [.gift]
+
+        XCTAssertEqual(item.imageFileNames, ["existing.img"])
+        XCTAssertEqual(item.motivationTags, [.gift])
     }
 
     private func makeContext() throws -> ModelContext {

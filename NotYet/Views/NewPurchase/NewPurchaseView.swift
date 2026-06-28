@@ -1,5 +1,7 @@
+import PhotosUI
 import SwiftData
 import SwiftUI
+import UIKit
 
 struct NewPurchaseView: View {
     let onFinished: (String?) -> Void
@@ -7,13 +9,25 @@ struct NewPurchaseView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
+    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
+    @AppStorage(AppPreferences.defaultWaitOptionRawValueKey) private var defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
+    @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
+    @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
+    @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
+
     @State private var title = ""
     @State private var priceInput = ""
     @State private var selectedWaitOption: WaitOption = .fiveDays
+    @State private var note = ""
+    @State private var productLink = ""
+    @State private var selectedMotivationTags: Set<MotivationTag> = []
+    @State private var selectedPhotoItems: [PhotosPickerItem] = []
+    @State private var selectedPhotoPreviews: [UIImage] = []
     @State private var formError: String?
     @State private var isSaving = false
 
     private let moneyFormatter = MoneyFormatter()
+    private let imageAttachmentService = ImageAttachmentService()
 
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -27,6 +41,10 @@ struct NewPurchaseView: View {
         !trimmedTitle.isEmpty && isPriceValid && !isSaving
     }
 
+    private var reminderTime: ReminderTime {
+        AppPreferences.reminderTime(hour: reminderHour, minute: reminderMinute)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -35,6 +53,8 @@ struct NewPurchaseView: View {
                         header
                         createCard
                         waitWindowCard
+                        motivationCard
+                        attachmentsCard
                     }
                     .padding(AppSpacing.md)
                 }
@@ -43,13 +63,25 @@ struct NewPurchaseView: View {
                     title: "Start waiting",
                     isLoading: isSaving,
                     isDisabled: !canSubmit,
-                    action: startWaiting
+                    action: {
+                        Task {
+                            await startWaiting()
+                        }
+                    }
                 )
                 .padding(AppSpacing.md)
                 .background(.ultraThinMaterial)
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
+            .onAppear {
+                selectedWaitOption = AppPreferences.waitOption(from: defaultWaitOptionRawValue)
+            }
+            .onChange(of: selectedPhotoItems) { _, newItems in
+                Task {
+                    await loadPhotoPreviews(from: newItems)
+                }
+            }
         }
     }
 
@@ -87,7 +119,39 @@ struct NewPurchaseView: View {
                     )
                     .accessibilityLabel("What do you want?")
 
-                PriceInputView(value: $priceInput, isValid: isPriceValid)
+                PriceInputView(value: $priceInput, isValid: isPriceValid, currencyCode: defaultCurrencyCode)
+
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Add note (optional)")
+                        .font(.subheadline.weight(.semibold))
+
+                    TextEditor(text: $note)
+                        .frame(minHeight: 92)
+                        .padding(AppSpacing.sm)
+                        .scrollContentBackground(.hidden)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(AppTheme.subtleBackground)
+                        )
+                        .accessibilityLabel("Add note optional")
+                }
+
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Add link (optional)")
+                        .font(.subheadline.weight(.semibold))
+
+                    TextField("https://example.com/product", text: $productLink)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .font(.body)
+                        .padding(AppSpacing.md)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(AppTheme.subtleBackground)
+                        )
+                        .accessibilityLabel("Add link optional")
+                }
 
                 if let formError {
                     Text(formError)
@@ -107,32 +171,94 @@ struct NewPurchaseView: View {
 
                 WaitOptionPicker(selectedOption: $selectedWaitOption)
 
-                Text("We'll notify you in \(selectedWaitOption.durationCopy) to revisit this decision.")
+                Text(helperText)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }
         }
     }
 
-    private func startWaiting() {
+    private var motivationCard: some View {
+        CardContainer {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                Text("What's driving this?")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.secondaryText)
+
+                MotivationTagPicker(selectedTags: $selectedMotivationTags)
+            }
+        }
+    }
+
+    private var attachmentsCard: some View {
+        CardContainer {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                Text("Add images (optional)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.secondaryText)
+
+                PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 4, matching: .images) {
+                    Label("Choose images", systemImage: "photo.on.rectangle.angled")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                if !selectedPhotoPreviews.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: AppSpacing.sm) {
+                            ForEach(Array(selectedPhotoPreviews.enumerated()), id: \.offset) { _, image in
+                                Image(uiImage: image)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 74, height: 74)
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var helperText: String {
+        guard remindersEnabled else {
+            return "This will be ready in \(selectedWaitOption.durationCopy). Reminders are off."
+        }
+
+        let reminderDate = reminderTime.date()
+        return "We'll notify you in \(selectedWaitOption.durationCopy) at \(DateFormatting.time(reminderDate)) to revisit this decision."
+    }
+
+    @MainActor
+    private func startWaiting() async {
         guard canSubmit else { return }
 
         isSaving = true
         formError = nil
 
         do {
+            let itemID = UUID()
+            let selectedImageData = try await loadImageData(from: selectedPhotoItems)
+            let imageFileNames = try imageAttachmentService.saveImages(selectedImageData, for: itemID)
             let service = PurchaseItemService(context: modelContext)
             let item = try service.createItem(
+                id: itemID,
                 title: title,
                 priceMinorUnits: moneyFormatter.parseToMinorUnits(priceInput),
-                currencyCode: "EUR",
-                waitOption: selectedWaitOption
+                currencyCode: defaultCurrencyCode,
+                waitOption: selectedWaitOption,
+                reminderTime: remindersEnabled ? reminderTime : nil,
+                note: note,
+                productURLString: productLink,
+                imageFileNames: imageFileNames,
+                motivationTags: Array(selectedMotivationTags)
             )
 
-            Task { @MainActor in
-                var warning: String?
-                let notificationsAllowed = await NotificationService.shared.requestPermissionIfNeeded()
+            var warning: String?
 
+            if remindersEnabled {
+                let notificationsAllowed = await NotificationService.shared.requestPermissionIfNeeded()
                 if notificationsAllowed {
                     do {
                         let identifier = try await NotificationService.shared.scheduleReminder(for: item)
@@ -144,13 +270,78 @@ struct NewPurchaseView: View {
                 } else {
                     warning = "Item saved. Notifications are disabled, so you won't get a reminder."
                 }
-
-                isSaving = false
-                onFinished(warning)
             }
+
+            isSaving = false
+            onFinished(warning)
         } catch {
             isSaving = false
             formError = (error as? LocalizedError)?.errorDescription ?? "Couldn't save this item."
+        }
+    }
+
+    @MainActor
+    private func loadPhotoPreviews(from items: [PhotosPickerItem]) async {
+        var previews: [UIImage] = []
+
+        for item in items {
+            if let data = try? await item.loadTransferable(type: Data.self),
+               let image = UIImage(data: data) {
+                previews.append(image)
+            }
+        }
+
+        selectedPhotoPreviews = previews
+    }
+
+    private func loadImageData(from items: [PhotosPickerItem]) async throws -> [Data] {
+        var imageData: [Data] = []
+
+        for item in items {
+            if let data = try await item.loadTransferable(type: Data.self) {
+                imageData.append(data)
+            }
+        }
+
+        return imageData
+    }
+}
+
+struct MotivationTagPicker: View {
+    @Binding var selectedTags: Set<MotivationTag>
+
+    var body: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: 112), spacing: AppSpacing.sm)],
+            alignment: .leading,
+            spacing: AppSpacing.sm
+        ) {
+            ForEach(MotivationTag.allCases) { tag in
+                Button {
+                    toggle(tag)
+                } label: {
+                    Text(tag.displayTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, AppSpacing.md)
+                        .padding(.vertical, AppSpacing.sm)
+                        .foregroundStyle(selectedTags.contains(tag) ? .white : .primary)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(selectedTags.contains(tag) ? AppTheme.accent : AppTheme.subtleBackground)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selectedTags.contains(tag) ? [.isSelected] : [])
+            }
+        }
+    }
+
+    private func toggle(_ tag: MotivationTag) {
+        if selectedTags.contains(tag) {
+            selectedTags.remove(tag)
+        } else {
+            selectedTags.insert(tag)
         }
     }
 }

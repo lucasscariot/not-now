@@ -4,6 +4,7 @@ struct PurchaseItemCard: View {
     let item: PurchaseItem
     var now: Date = Date()
     var showsDecisionActions = false
+    var onOpen: (() -> Void)?
     var onBought: (() -> Void)?
     var onNotBought: (() -> Void)?
 
@@ -43,6 +44,16 @@ struct PurchaseItemCard: View {
                     }
                 }
 
+                if !metadataHighlights.isEmpty {
+                    HStack(spacing: AppSpacing.sm) {
+                        ForEach(metadataHighlights, id: \.self) { systemName in
+                            Image(systemName: systemName)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+                    }
+                }
+
                 if showsDecisionActions {
                     HStack(spacing: AppSpacing.sm) {
                         Button("Bought") {
@@ -65,7 +76,12 @@ struct PurchaseItemCard: View {
                 }
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onOpen?()
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(onOpen == nil ? [] : [.isButton])
     }
 
     private var statusPill: some View {
@@ -118,5 +134,27 @@ struct PurchaseItemCard: View {
 
             return item.decidedAt.map { "Decided no on \(DateFormatting.date($0))" } ?? "Not Bought"
         }
+    }
+
+    private var metadataHighlights: [String] {
+        var highlights: [String] = []
+
+        if item.note != nil {
+            highlights.append("note.text")
+        }
+
+        if item.productURLString != nil {
+            highlights.append("link")
+        }
+
+        if !item.imageFileNames.isEmpty {
+            highlights.append("photo")
+        }
+
+        if !item.motivationTags.isEmpty {
+            highlights.append("tag")
+        }
+
+        return highlights
     }
 }

@@ -15,12 +15,23 @@ enum DateFormatting {
         return formatter
     }()
 
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
     static func dateTime(_ date: Date) -> String {
         dateTimeFormatter.string(from: date)
     }
 
     static func date(_ date: Date) -> String {
         dateFormatter.string(from: date)
+    }
+
+    static func time(_ date: Date) -> String {
+        timeFormatter.string(from: date)
     }
 
     static func readyText(for readyAt: Date, now: Date = Date()) -> String {

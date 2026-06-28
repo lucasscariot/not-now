@@ -8,6 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		17B460A0609F91008D2CDF13 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEED731C2029B5699319A6B /* NotificationService.swift */; };
+		111111111111111111111101 /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222222222222222222222101 /* AppPreferences.swift */; };
+		111111111111111111111102 /* ImageAttachmentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222222222222222222222102 /* ImageAttachmentService.swift */; };
+		111111111111111111111103 /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222222222222222222222103 /* ItemDetailView.swift */; };
+		111111111111111111111104 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222222222222222222222104 /* SettingsView.swift */; };
 		251F6626BEC0A2F41C22140F /* WaitOptionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A22F92A638D01FACF227F1 /* WaitOptionPicker.swift */; };
 		3208D4920D7809A4EE80F0F7 /* PriceInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FD414272994F032A44C463 /* PriceInputView.swift */; };
 		558250E2F39ADC6D8117FE1C /* MoneyFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B35549D123CF00CDB1BECEC /* MoneyFormatterTests.swift */; };
@@ -54,6 +58,10 @@
 		0C9158D5FE798AD85C27EBA3 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		0FE0330608006F8E8D7261D5 /* EmptyStateCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateCard.swift; sourceTree = "<group>"; };
 		1A423574F83DB180DC108CB3 /* SummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryCardView.swift; sourceTree = "<group>"; };
+		222222222222222222222101 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
+		222222222222222222222102 /* ImageAttachmentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageAttachmentService.swift; sourceTree = "<group>"; };
+		222222222222222222222103 /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
+		222222222222222222222104 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		26820F7457D936595D791F49 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		2AB0FDD4D6A8C2FBD786B75D /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		3C112735B2DCF5F3607E78D4 /* NotYetTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotYetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -117,6 +125,8 @@
 		2F4A8245FBC4AFA761BDD132 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				222222222222222222222101 /* AppPreferences.swift */,
+				222222222222222222222102 /* ImageAttachmentService.swift */,
 				D5348D03AE59958C5687C502 /* MoneyFormatter.swift */,
 				FEEED731C2029B5699319A6B /* NotificationService.swift */,
 				6A2349257C44BD7459764A4E /* PurchaseItemService.swift */,
@@ -139,7 +149,9 @@
 			children = (
 				4C541F54277B09E8F9B9B255 /* AllItems */,
 				C929191215150850109EC5AF /* Home */,
+				333333333333333333333101 /* ItemDetail */,
 				D14507A91566998BD4CAF7EF /* NewPurchase */,
+				333333333333333333333102 /* Settings */,
 				88A720DDFBA8BEF97F5DFE99 /* Shared */,
 			);
 			path = Views;
@@ -187,6 +199,22 @@
 				9B8D5CE470E106571F5AED67 /* NotYetApp.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		333333333333333333333101 /* ItemDetail */ = {
+			isa = PBXGroup;
+			children = (
+				222222222222222222222103 /* ItemDetailView.swift */,
+			);
+			path = ItemDetail;
+			sourceTree = "<group>";
+		};
+		333333333333333333333102 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				222222222222222222222104 /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		88A720DDFBA8BEF97F5DFE99 /* Shared */ = {
@@ -285,7 +313,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 2640;
 				TargetAttributes = {
 					6CEFA672C00FAA154A288713 = {
 						DevelopmentTeam = "";
@@ -343,6 +371,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				620AF05FA11C44CE14810658 /* AllItemsView.swift in Sources */,
+				111111111111111111111101 /* AppPreferences.swift in Sources */,
 				EDCB701D76CCC1C90E847F1F /* AppRouter.swift in Sources */,
 				9A92547C00BA5C85705B1BE9 /* AppTheme.swift in Sources */,
 				A60F06AA6ADC6B85F0E17E6F /* CardContainer.swift in Sources */,
@@ -350,7 +379,9 @@
 				ECF8D9146A728F532277823A /* EmptyStateCard.swift in Sources */,
 				D956934F35E86B561E4EDB81 /* HomeView.swift in Sources */,
 				86971645286859F64398CB66 /* IconButton.swift in Sources */,
+				111111111111111111111102 /* ImageAttachmentService.swift in Sources */,
 				6B407A9901A771DB68DB6490 /* ItemSectionView.swift in Sources */,
+				111111111111111111111103 /* ItemDetailView.swift in Sources */,
 				AF2F2A5B906E185320907516 /* MoneyFormatter.swift in Sources */,
 				6AACB70A8F90144061E6A76A /* NewPurchaseView.swift in Sources */,
 				746EB0EC9DDA52DDE1582589 /* NotYetApp.swift in Sources */,
@@ -363,6 +394,7 @@
 				F9197542DA41F0909435DB30 /* PurchaseStatus.swift in Sources */,
 				BA2D81DFFCD590CB0BF56E15 /* PurchaseSummary.swift in Sources */,
 				A00498B3B03E1151A3BA158B /* ReadinessService.swift in Sources */,
+				111111111111111111111104 /* SettingsView.swift in Sources */,
 				A4D8C694A1531C6320D111A9 /* SummaryCardView.swift in Sources */,
 				ADEC7F3FF6EF2D92B12C0AFA /* WaitOption.swift in Sources */,
 				251F6626BEC0A2F41C22140F /* WaitOptionPicker.swift in Sources */,

@@ -2,10 +2,17 @@ import SwiftUI
 
 struct WaitOptionPicker: View {
     @Binding var selectedOption: WaitOption
+    var options: [WaitOption] = WaitOption.allCases
 
     var body: some View {
-        HStack(spacing: AppSpacing.sm) {
-            ForEach(WaitOption.allCases) { option in
+        LazyVGrid(
+            columns: [
+                GridItem(.flexible(), spacing: AppSpacing.sm),
+                GridItem(.flexible(), spacing: AppSpacing.sm)
+            ],
+            spacing: AppSpacing.sm
+        ) {
+            ForEach(options) { option in
                 Button {
                     selectedOption = option
                 } label: {
