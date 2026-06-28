@@ -6,6 +6,18 @@
 name: iOS App Store Connect
 
 on:
+  workflow_call:
+    inputs:
+      marketing_version:
+        description: "Marketing version to upload. Leave blank to use Config/Version.xcconfig."
+        required: false
+        type: string
+        default: ""
+      internal_testing_only:
+        description: "Limit the uploaded build to internal TestFlight testing."
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       marketing_version:
@@ -42,9 +54,9 @@ jobs:
       APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
       APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      MANUAL_MARKETING_VERSION: ${{ github.event.inputs.marketing_version }}
-      RELEASE_TAG: ${{ github.event.release.tag_name }}
-      INTERNAL_TESTING_ONLY: ${{ github.event.inputs.internal_testing_only || 'false' }}
+      MANUAL_MARKETING_VERSION: ${{ inputs.marketing_version || '' }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || '' }}
+      INTERNAL_TESTING_ONLY: ${{ inputs.internal_testing_only || false }}
 
     steps:
       - name: Checkout
