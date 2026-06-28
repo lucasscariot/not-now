@@ -31,7 +31,7 @@ concurrency:
 jobs:
   upload:
     name: Build and upload iOS app
-    runs-on: macos-26-arm64
+    runs-on: macos-26
     timeout-minutes: 60
 
     env:
