@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/lucasscariot/not-yet/compare/not-yet-v0.1.0...not-yet-v0.2.0) (2026-06-28)
+
+
+### Features
+
+* add post-mvp purchase details ([5af6197](https://github.com/lucasscariot/not-yet/commit/5af61970a772b9933234fcab3eb5fc98e6155ebf))
+
+
+### Bug Fixes
+
+* add app store icon assets ([0165b9b](https://github.com/lucasscariot/not-yet/commit/0165b9b5345713a9d7afd4cbac16996784cf54ee))
+
+## Changelog
+
 All notable changes to this project will be documented in this file.
 
 This project uses [Release Please](https://github.com/googleapis/release-please) and [Conventional Commits](https://www.conventionalcommits.org/).
