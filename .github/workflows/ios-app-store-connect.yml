@@ -31,7 +31,7 @@ concurrency:
 jobs:
   upload:
     name: Build and upload iOS app
-    runs-on: macos-latest
+    runs-on: macos-26-arm64
     timeout-minutes: 60
 
     env:
@@ -51,7 +51,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Print Xcode version
-        run: xcodebuild -version
+        run: |
+          set -euo pipefail
+
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphone(os|simulator)26"
 
       - name: Validate Apple credentials
         run: |
