@@ -93,7 +93,12 @@ jobs:
           if [ -n "${MANUAL_MARKETING_VERSION:-}" ]; then
             marketing_version="$MANUAL_MARKETING_VERSION"
           elif [ -n "${RELEASE_TAG:-}" ]; then
-            marketing_version="${RELEASE_TAG#v}"
+            if [[ "$RELEASE_TAG" =~ ([0-9]+(\.[0-9]+){0,2})$ ]]; then
+              marketing_version="${BASH_REMATCH[1]}"
+            else
+              echo "Could not resolve numeric MARKETING_VERSION from release tag: $RELEASE_TAG" >&2
+              exit 1
+            fi
           else
             marketing_version="$(sed -n 's/^MARKETING_VERSION *= *\([^ ]*\).*/\1/p' Config/Version.xcconfig)"
           fi
