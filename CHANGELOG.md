@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/lucasscariot/not-yet/compare/not-yet-v0.2.0...not-yet-v0.3.0) (2026-06-28)
+
+
+### Features
+
+* rebrand app to Not Now ([572d224](https://github.com/lucasscariot/not-yet/commit/572d2245de82a89d49b2cffc8a9f5878b925f0fe))
+
 ## [0.2.0](https://github.com/lucasscariot/not-yet/compare/not-yet-v0.1.0...not-yet-v0.2.0) (2026-06-28)
 
 
