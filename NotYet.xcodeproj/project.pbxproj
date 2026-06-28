@@ -54,6 +54,7 @@
 		0C9158D5FE798AD85C27EBA3 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		0FE0330608006F8E8D7261D5 /* EmptyStateCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateCard.swift; sourceTree = "<group>"; };
 		1A423574F83DB180DC108CB3 /* SummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryCardView.swift; sourceTree = "<group>"; };
+		26820F7457D936595D791F49 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		2AB0FDD4D6A8C2FBD786B75D /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		3C112735B2DCF5F3607E78D4 /* NotYetTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotYetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		448CA9410E5443F1681C3473 /* WaitOptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitOptionTests.swift; sourceTree = "<group>"; };
@@ -105,6 +106,14 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		2C875BC014E1EE0073900009 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				26820F7457D936595D791F49 /* Version.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		2F4A8245FBC4AFA761BDD132 /* Services */ = {
 			isa = PBXGroup;
 			children = (
@@ -149,6 +158,7 @@
 		60A87F3239951C02EC471497 = {
 			isa = PBXGroup;
 			children = (
+				2C875BC014E1EE0073900009 /* Config */,
 				6E0329934E128B30B7C2AC64 /* NotYet */,
 				B3C2CB27BF240969999CCD17 /* NotYetTests */,
 				168EB2A8A8DF494551839B2A /* Products */,
@@ -466,6 +476,7 @@
 		};
 		B120472B498156B4DEE4D1EC /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 26820F7457D936595D791F49 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -476,7 +487,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = fr.scariot.NotYet;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -485,6 +495,7 @@
 		};
 		C5A595B4826501AF53012FAD /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 26820F7457D936595D791F49 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -495,7 +506,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = fr.scariot.NotYet;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

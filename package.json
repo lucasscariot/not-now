@@ -1,0 +1,14 @@
+{
+  "name": "not-yet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "commitlint": "commitlint",
+    "commitlint:last": "commitlint --last --verbose",
+    "commitlint:range": "commitlint --from=origin/main --to=HEAD --verbose"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.2.0",
+    "@commitlint/config-conventional": "^20.2.0"
+  }
+}
