@@ -1,0 +1,36 @@
+name: App Store Metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print planned App Store metadata changes without applying them."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  update-metadata:
+    name: Update App Store metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      APP_BUNDLE_ID: fr.scariot.NotYet
+      APP_STORE_NAME: "Not Now: Stop Impulse Buying"
+      APP_STORE_SUBTITLE: "Pause before you buy"
+      APP_STORE_KEYWORDS: "shopping,cooldown,wishlist,spending,saving,budget,cart,purchase,delay,mindful,urge,fomo"
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+      APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+      DRY_RUN: ${{ inputs.dry_run }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Update metadata
+        run: ruby scripts/update_app_store_metadata.rb

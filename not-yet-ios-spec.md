@@ -1,12 +1,13 @@
-# Not Yet — iOS App Specification for Codex
+# Not Now: Stop Impulse Buying — iOS App Specification for Codex
 
 ## 1. Product Summary
 
-**App name:** Not Yet  
-**Platform:** iOS first  
+**App Store name:** Not Now: Stop Impulse Buying
+**Home screen name:** Not Now
+**Platform:** iOS first
 **Primary purpose:** Help users avoid compulsive or impulsive purchases by forcing a cooling-off period before they decide whether to buy.
 
-The app is a local-first purchase delay tracker. When a user wants to buy something, they capture the item inside the app instead of purchasing immediately. The app schedules a reminder after a selected wait window. Once the wait window expires, the item becomes ready for decision. The user then marks it as either **Bought** or **Not Bought**. If the user decides not to buy, the app counts the item price as money saved.
+The app is a local-first impulse buying tracker. When a user wants to buy something, they capture the item inside the app instead of purchasing immediately. The app schedules a reminder after a selected cooldown window. Once the cooldown expires, the item becomes ready for decision. The user then marks it as either **Bought** or **Not Bought**. If the user decides not to buy, the app counts the item price as money saved.
 
 The first implementation should be a native iOS MVP, free, offline-first, and without account creation or backend infrastructure.
 
@@ -90,8 +91,8 @@ No backend, no account, no iCloud sync, no browser extension, no price scraping,
 The app has two main tabs:
 
 1. **Home**
-   - Purchase delay summary
-   - Waiting purchases
+   - Impulse buying summary
+   - Cooling-off purchases
    - Entry point to add item
    - Entry point to settings, if included
 
@@ -101,7 +102,7 @@ The app has two main tabs:
    - Decided
 
 Global actions:
-- Plus button opens New Purchase flow.
+- Plus button opens Pause a purchase flow.
 - Bottom tab bar switches between Home and All Items.
 
 ---
@@ -110,7 +111,7 @@ Global actions:
 
 ### Home Dashboard
 
-- **Home Dashboard - Users can see a purchase delay overview**
+- **Home Dashboard - Users can see an impulse buying overview**
 - **Feature - Summary cards show four key counters: Waiting, Not Bought, Bought, and Saved.**
 
 - **Home Dashboard - Users can see how many purchases are currently cooling down**
@@ -125,45 +126,45 @@ Global actions:
 - **Home Dashboard - Users can see how much money they avoided spending**
 - **Feature - “Saved” card displays the sum of prices for items marked Not Bought and the label “money not spent.”**
 
-- **Home Dashboard - Users can view currently waiting purchases**
-- **Feature - A “Waiting Purchases” section lists active delayed items.**
+- **Home Dashboard - Users can view purchases currently cooling off**
+- **Feature - A “Cooling-off” section lists active delayed items.**
 
-- **Home Dashboard - Users can see an empty state when there are no waiting purchases**
-- **Feature - Empty state says “No items waiting right now.”**
+- **Home Dashboard - Users can see an empty state when there are no purchases cooling off**
+- **Feature - Empty state says “No impulse buys cooling off right now.”**
 
 - **Home Dashboard - Users can add a purchase from the empty waiting state**
 - **Feature - Empty state includes an “Add an item” button.**
 
-### New Purchase
+### Pause a Purchase
 
-- **New Purchase - Users can create a new delayed purchase**
-- **Feature - Creation screen is titled “New Purchase” with the subtitle “Jot it down now so you can decide later.”**
+- **Pause a Purchase - Users can create a new delayed purchase**
+- **Feature - Creation screen is titled “Pause a purchase” with the subtitle “Save the impulse here before you spend.”**
 
-- **New Purchase - Users can enter what they want to buy**
-- **Feature - Main input field uses placeholder “What do you want?”**
+- **Pause a Purchase - Users can enter what they want to buy**
+- **Feature - Main input field uses placeholder “Item name.”**
 
-- **New Purchase - Users can optionally enter a price**
+- **Pause a Purchase - Users can optionally enter a price**
 - **Feature - Price field accepts a numeric amount and displays currency, initially EUR.**
 
-- **New Purchase - Users can choose a delay window**
+- **Pause a Purchase - Users can choose a delay window**
 - **Feature - Wait window selector includes 24h, 5d, and 7d options.**
 
-- **New Purchase - Users can select a 24-hour delay**
+- **Pause a Purchase - Users can select a 24-hour delay**
 - **Feature - 24h option is labelled “Tomorrow.”**
 
-- **New Purchase - Users can select a 5-day delay**
+- **Pause a Purchase - Users can select a 5-day delay**
 - **Feature - 5d option is labelled “This week.”**
 
-- **New Purchase - Users can select a 7-day delay**
+- **Pause a Purchase - Users can select a 7-day delay**
 - **Feature - 7d option is labelled “Next week.”**
 
-- **New Purchase - Users can see what notification timing will be used**
+- **Pause a Purchase - Users can see what notification timing will be used**
 - **Feature - Helper text says “We’ll notify you in X to revisit this decision.”**
 
-- **New Purchase - Users can start the waiting period**
-- **Feature - Primary CTA says “Start waiting.”**
+- **Pause a Purchase - Users can start the cooldown period**
+- **Feature - Primary CTA says “Start cooldown.”**
 
-- **New Purchase - Users can go back without creating an item**
+- **Pause a Purchase - Users can go back without creating an item**
 - **Feature - Back button appears at the top-left of the creation screen.**
 
 ### Waiting and Decision Flow
@@ -186,13 +187,13 @@ Global actions:
 ### All Items
 
 - **All Items - Users can view all purchase activity**
-- **Feature - Screen is titled “All items.”**
+- **Feature - Screen is titled “Impulse log.”**
 
 - **All Items - Users can see a global activity summary**
-- **Feature - Header says “Everything waiting and decided.”**
+- **Feature - Header says “Everything paused and decided.”**
 
 - **All Items - Users can understand the purpose of the all-items page**
-- **Feature - Description says “Track what needs a decision at a glance.”**
+- **Feature - Description says “Track impulse buys before they become spending.”**
 
 - **All Items - Users can view purchases ready for decision**
 - **Feature - Section titled “Ready for decision.”**
@@ -204,7 +205,7 @@ Global actions:
 - **Feature - Section titled “Waiting.”**
 
 - **All Items - Users can see an empty waiting state**
-- **Feature - Empty state says “No items waiting right now.”**
+- **Feature - Empty state says “No impulse buys cooling off right now.”**
 
 - **All Items - Users can view decided purchases**
 - **Feature - Section titled “Decided.”**
@@ -218,7 +219,7 @@ Global actions:
 - **Feature - Bottom tab bar includes Home and All Items.**
 
 - **Navigation - Users can create a new purchase delay from the main screens**
-- **Feature - A plus button opens the New Purchase flow.**
+- **Feature - A plus button opens the Pause a purchase flow.**
 
 ---
 
@@ -228,16 +229,16 @@ These are intentionally out of MVP but should be considered when structuring the
 
 ### Useful Free App Scope
 
-- **New Purchase - Users can add an optional note**
+- **Pause a Purchase - Users can add an optional note**
 - **Feature - Form includes “Add note (optional).”**
 
-- **New Purchase - Users can add an optional product link**
+- **Pause a Purchase - Users can add an optional product link**
 - **Feature - Form includes “Add link (optional).”**
 
-- **New Purchase - Users can add optional images**
+- **Pause a Purchase - Users can add optional images**
 - **Feature - Form includes “Add images (optional).”**
 
-- **New Purchase - Users can record why they want the item**
+- **Pause a Purchase - Users can record why they want the item**
 - **Feature - Section titled “What’s driving this?” appears below the wait window.**
 
 - **Motivation Tracking - Users can label the impulse behind a purchase**
@@ -432,7 +433,7 @@ Example:
 
 ### Creating an item
 
-When the user taps “Start waiting”:
+When the user taps “Start cooldown”:
 
 1. Validate title is not empty after trimming whitespace.
 2. Parse optional price.
@@ -527,8 +528,8 @@ The app should normalise expired waiting items into `readyForDecision` before re
 
 For MVP:
 
-- Title: `Still want this?`
-- Body: `Your wait is over for “[item title]”. Time to decide.`
+- Title: `Still want to buy this?`
+- Body: `Your cooldown is over for “[item title]”. Time to decide.`
 - Sound: default
 - Trigger: exact `readyAt` date as a calendar trigger
 - Payload: item ID
@@ -569,11 +570,11 @@ Top area:
 - Time/status bar handled by iOS.
 - Top navigation row:
   - Left: settings gear button
-  - Center: title “Purchase Delay Overview”
+  - Center: title “Not Now”
   - Right: plus button
 
 Summary card:
-- Section label: “Purchase delay summary”
+- Section label: “Impulse buying summary”
 - Four stat cards:
   - Waiting
   - Not Bought
@@ -584,11 +585,11 @@ Feature card:
 - Optional post-MVP.
 - MVP can omit.
 
-Waiting Purchases:
-- Section title: “Waiting Purchases”
+Cooling-off:
+- Section title: “Cooling-off”
 - If empty:
-  - Text: “No items waiting right now.”
-  - Button: “Add an item”
+  - Text: “No impulse buys cooling off right now.”
+  - Button: “Pause a purchase”
 - If not empty:
   - Show list of waiting item cards:
     - Title
@@ -596,17 +597,17 @@ Waiting Purchases:
     - Time remaining
     - Ready date
 
-### New Purchase Screen Layout
+### Pause a Purchase Screen Layout
 
 Header:
 - Back button
-- Title: “New Purchase”
-- Subtitle: “Jot it down now so you can decide later.”
+- Title: “Pause a purchase”
+- Subtitle: “Save the impulse here before you spend.”
 
 Create card:
-- Label: “Create a new wait”
+- Label: “What are you tempted to buy?”
 - Text input:
-  - Placeholder: “What do you want?”
+  - Placeholder: “Item name”
 - Price input:
   - Label: “Price (optional)”
   - Numeric keyboard
@@ -630,19 +631,19 @@ Wait window card:
 
 Primary CTA:
 - Sticky bottom button:
-  - “Start waiting”
+  - “Start cooldown”
 - Disabled until title is non-empty.
 
 ### All Items Screen Layout
 
 Header:
-- Center title: “All items”
+- Center title: “Impulse log”
 - Right plus button
 
 Intro:
 - Label: “All activity”
-- Title: “Everything waiting and decided.”
-- Subtitle: “Track what needs a decision at a glance.”
+- Title: “Everything paused and decided.”
+- Subtitle: “Track impulse buys before they become spending.”
 
 Sections:
 1. Ready for decision
@@ -693,7 +694,7 @@ Decided item:
 
 ### Empty title
 - Do not allow saving.
-- Disable “Start waiting.”
+- Disable “Start cooldown.”
 - Trim whitespace.
 
 ### Invalid price
@@ -884,7 +885,7 @@ For MVP, assume one currency: EUR.
 - Given the user enters a valid title
 - And optionally enters a valid price
 - And selects a wait window
-- When they tap “Start waiting”
+- When they tap “Start cooldown”
 - Then a purchase item is saved
 - And the item appears in Waiting
 - And a local notification is scheduled if permission is granted
@@ -892,14 +893,14 @@ For MVP, assume one currency: EUR.
 ### Empty title validation
 
 - Given the title field is empty
-- When the user views the New Purchase screen
-- Then the “Start waiting” button is disabled
+- When the user views the Pause a Purchase screen
+- Then the “Start cooldown” button is disabled
 
 ### Waiting state
 
 - Given an item has a future `readyAt`
 - When the user opens Home
-- Then the item appears under Waiting Purchases
+- Then the item appears under Cooling-off
 
 ### Ready state
 
@@ -1024,13 +1025,13 @@ Do not build in the first version:
 4. Add price storage in minor units.
 5. Add computed helpers for status and display.
 
-### Phase 3 — New Purchase flow
+### Phase 3 — Pause a Purchase flow
 
-1. Build New Purchase screen.
+1. Build Pause a Purchase screen.
 2. Add title input.
 3. Add optional price input.
 4. Add wait option picker.
-5. Add Start Waiting CTA.
+5. Add Start Cooldown CTA.
 6. Validate title.
 7. Save item to SwiftData.
 
@@ -1045,7 +1046,7 @@ Do not build in the first version:
 ### Phase 5 — Home
 
 1. Build summary section.
-2. Build Waiting Purchases section.
+2. Build Cooling-off section.
 3. Add empty state.
 4. Add Add Item button.
 5. Calculate summary metrics.
@@ -1081,37 +1082,37 @@ Do not build in the first version:
 
 ### Home
 
-- Screen title: `Purchase Delay Overview`
-- Summary label: `Purchase delay summary`
+- Screen title: `Not Now`
+- Summary label: `Impulse buying summary`
 - Waiting card: `WAITING` / `cooling down`
 - Not Bought card: `NOT BOUGHT` / `decided no`
 - Bought card: `BOUGHT` / `decided yes`
 - Saved card: `SAVED` / `money not spent`
-- Waiting section: `Waiting Purchases`
-- Empty waiting: `No items waiting right now.`
-- Empty button: `Add an item`
+- Waiting section: `Cooling-off`
+- Empty waiting: `No impulse buys cooling off right now.`
+- Empty button: `Pause a purchase`
 
-### New Purchase
+### Pause a Purchase
 
-- Title: `New Purchase`
-- Subtitle: `Jot it down now so you can decide later.`
-- Card label: `Create a new wait`
-- Title placeholder: `What do you want?`
+- Title: `Pause a purchase`
+- Subtitle: `Save the impulse here before you spend.`
+- Card label: `What are you tempted to buy?`
+- Title placeholder: `Item name`
 - Price label: `Price (optional)`
 - Wait section: `Wait window`
 - Wait helper: `We'll notify you in {duration} to revisit this decision.`
-- CTA: `Start waiting`
+- CTA: `Start cooldown`
 
 ### All Items
 
-- Screen title: `All items`
+- Screen title: `Impulse log`
 - Label: `All activity`
-- Title: `Everything waiting and decided.`
-- Subtitle: `Track what needs a decision at a glance.`
+- Title: `Everything paused and decided.`
+- Subtitle: `Track impulse buys before they become spending.`
 - Section: `Ready for decision`
 - Empty: `Nothing ready for a decision yet.`
 - Section: `Waiting`
-- Empty: `No items waiting right now.`
+- Empty: `No impulse buys cooling off right now.`
 - Section: `Decided`
 - Empty: `Your decisions will show up here.`
 
@@ -1216,7 +1217,7 @@ Codex should produce:
 - SwiftData persistence.
 - Local notification scheduling.
 - Home screen.
-- New Purchase screen.
+- Pause a Purchase screen.
 - All Items screen.
 - Purchase status transitions.
 - Summary metrics.

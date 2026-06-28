@@ -49,7 +49,7 @@ struct AllItemsView: View {
 
                     ItemSectionView(
                         title: "Waiting",
-                        emptyMessage: "No items waiting right now.",
+                        emptyMessage: "No impulse buys cooling off right now.",
                         items: waitingItems,
                         now: now,
                         onOpen: openItem
@@ -90,7 +90,7 @@ struct AllItemsView: View {
 
             Spacer()
 
-            Text("All items")
+            Text("Impulse log")
                 .font(.headline)
 
             Spacer()
@@ -106,11 +106,11 @@ struct AllItemsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                Text("Everything waiting and decided.")
+                Text("Everything paused and decided.")
                     .font(.title2.weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Track what needs a decision at a glance.")
+                Text("Track impulse buys before they become spending.")
                     .font(.body)
                     .foregroundStyle(AppTheme.secondaryText)
             }

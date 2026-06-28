@@ -8,13 +8,13 @@ struct WaitingPurchasesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            Text("Waiting Purchases")
+            Text("Cooling-off")
                 .font(.title3.weight(.bold))
 
             if items.isEmpty {
                 EmptyStateCard(
-                    message: "No items waiting right now.",
-                    buttonTitle: "Add an item",
+                    message: "No impulse buys cooling off right now.",
+                    buttonTitle: "Pause a purchase",
                     action: onAddItem
                 )
             } else {

@@ -36,8 +36,8 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     func scheduleReminder(for item: PurchaseItem) async throws -> String {
         let identifier = item.notificationIdentifier ?? item.id.uuidString
         let content = UNMutableNotificationContent()
-        content.title = "Still want this?"
-        content.body = "Your wait is over for \"\(item.title)\". Time to decide."
+        content.title = "Still want to buy this?"
+        content.body = "Your cooldown is over for \"\(item.title)\". Time to decide."
         content.sound = .default
         content.userInfo = ["purchaseItemID": item.id.uuidString]
 

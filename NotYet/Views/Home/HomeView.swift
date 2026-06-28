@@ -32,7 +32,7 @@ struct HomeView: View {
                     header
 
                     VStack(alignment: .leading, spacing: AppSpacing.md) {
-                        Text("Purchase delay summary")
+                        Text("Impulse buying summary")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.secondaryText)
 
@@ -65,7 +65,7 @@ struct HomeView: View {
 
             Spacer()
 
-            Text("Purchase Delay Overview")
+            Text("Not Now")
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)

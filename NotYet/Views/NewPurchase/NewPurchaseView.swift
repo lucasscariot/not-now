@@ -60,7 +60,7 @@ struct NewPurchaseView: View {
                 }
 
                 PrimaryButton(
-                    title: "Start waiting",
+                    title: "Start cooldown",
                     isLoading: isSaving,
                     isDisabled: !canSubmit,
                     action: {
@@ -92,10 +92,10 @@ struct NewPurchaseView: View {
             }
 
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                Text("New Purchase")
+                Text("Pause a purchase")
                     .font(.largeTitle.weight(.bold))
 
-                Text("Jot it down now so you can decide later.")
+                Text("Save the impulse here before you spend.")
                     .font(.body)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -105,11 +105,11 @@ struct NewPurchaseView: View {
     private var createCard: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Text("Create a new wait")
+                Text("What are you tempted to buy?")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                TextField("What do you want?", text: $title)
+                TextField("Item name", text: $title)
                     .textInputAutocapitalization(.sentences)
                     .font(.title3.weight(.semibold))
                     .padding(AppSpacing.md)
@@ -117,7 +117,7 @@ struct NewPurchaseView: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(AppTheme.subtleBackground)
                     )
-                    .accessibilityLabel("What do you want?")
+                    .accessibilityLabel("Item name")
 
                 PriceInputView(value: $priceInput, isValid: isPriceValid, currencyCode: defaultCurrencyCode)
 
