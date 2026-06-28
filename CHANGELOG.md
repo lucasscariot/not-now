@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.3.0...not-yet-v0.4.0) (2026-06-28)
+
+
+### Features
+
+* update app icon ([c4167c2](https://github.com/lucasscariot/not-now/commit/c4167c225d0255368deae19b6882ae2783d3f67a))
+
 ## [0.3.0](https://github.com/lucasscariot/not-yet/compare/not-yet-v0.2.0...not-yet-v0.3.0) (2026-06-28)
 
 
