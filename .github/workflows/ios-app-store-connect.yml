@@ -225,6 +225,7 @@ jobs:
             -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION="${{ steps.versions.outputs.marketing_version }}" \
             CURRENT_PROJECT_VERSION="${{ steps.versions.outputs.build_number }}"
 
