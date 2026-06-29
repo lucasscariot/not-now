@@ -33,16 +33,23 @@ struct PurchaseItemCard: View {
                     statusPill
                 }
 
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text(primaryTimelineText)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
+                if showsEarlyNotBoughtAction && item.status == .waiting {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .bottom, spacing: AppSpacing.md) {
+                            timelineText
 
-                    if item.status == .waiting {
-                        Text("Ready on \(DateFormatting.dateTime(item.readyAt))")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.secondaryText)
+                            Spacer(minLength: AppSpacing.sm)
+
+                            earlyNotBoughtButton
+                        }
+
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                            timelineText
+                            earlyNotBoughtButton
+                        }
                     }
+                } else {
+                    timelineText
                 }
 
                 if !metadataHighlights.isEmpty {
@@ -74,15 +81,6 @@ struct PurchaseItemCard: View {
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Not Bought")
                     }
-                } else if showsEarlyNotBoughtAction && item.status == .waiting {
-                    Button("Decide not to buy") {
-                        onNotBought?()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .tint(AppTheme.success)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("Decide not to buy now")
                 }
             }
         }
@@ -92,6 +90,34 @@ struct PurchaseItemCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(onOpen == nil ? [] : [.isButton])
+    }
+
+    private var timelineText: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text(primaryTimelineText)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+
+            if item.status == .waiting {
+                Text("Ready on \(DateFormatting.dateTime(item.readyAt))")
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+        }
+    }
+
+    private var earlyNotBoughtButton: some View {
+        Button {
+            onNotBought?()
+        } label: {
+            Label("Decide no", systemImage: "checkmark.circle")
+                .font(.subheadline.weight(.semibold))
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .tint(AppTheme.success)
+        .accessibilityLabel("Decide not to buy now")
     }
 
     private var statusPill: some View {

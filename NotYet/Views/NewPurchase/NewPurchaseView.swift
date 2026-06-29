@@ -11,7 +11,6 @@ struct NewPurchaseView: View {
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.defaultWaitOptionRawValueKey) private var defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
-    @AppStorage(AppPreferences.preferredWaitOptionRawValuesKey) private var preferredWaitOptionRawValues = AppPreferences.defaultPreferredWaitOptionRawValues
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
     @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
@@ -44,10 +43,6 @@ struct NewPurchaseView: View {
 
     private var reminderTime: ReminderTime {
         AppPreferences.reminderTime(hour: reminderHour, minute: reminderMinute)
-    }
-
-    private var preferredWaitOptions: [WaitOption] {
-        AppPreferences.waitOptions(from: preferredWaitOptionRawValues)
     }
 
     var body: some View {
@@ -174,7 +169,7 @@ struct NewPurchaseView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                WaitOptionPicker(selectedOption: $selectedWaitOption, options: preferredWaitOptions)
+                WaitOptionPicker(selectedOption: $selectedWaitOption)
 
                 Text(helperText)
                     .font(.footnote)
@@ -288,8 +283,7 @@ struct NewPurchaseView: View {
     }
 
     private func defaultWaitOption() -> WaitOption {
-        let defaultOption = AppPreferences.waitOption(from: defaultWaitOptionRawValue)
-        return preferredWaitOptions.contains(defaultOption) ? defaultOption : preferredWaitOptions[0]
+        AppPreferences.waitOption(from: defaultWaitOptionRawValue)
     }
 
     private func orderedMotivationTags() -> [MotivationTag] {

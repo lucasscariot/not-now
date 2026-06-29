@@ -5,14 +5,9 @@ struct SettingsView: View {
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.defaultWaitOptionRawValueKey) private var defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
-    @AppStorage(AppPreferences.preferredWaitOptionRawValuesKey) private var preferredWaitOptionRawValues = AppPreferences.defaultPreferredWaitOptionRawValues
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
     @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
-
-    private var preferredWaitOptions: [WaitOption] {
-        AppPreferences.waitOptions(from: preferredWaitOptionRawValues)
-    }
 
     private var reminderDateBinding: Binding<Date> {
         Binding {
@@ -22,6 +17,10 @@ struct SettingsView: View {
             reminderHour = components.hour ?? AppPreferences.defaultReminderHour
             reminderMinute = components.minute ?? AppPreferences.defaultReminderMinute
         }
+    }
+
+    private var selectedDefaultWaitOption: WaitOption {
+        AppPreferences.waitOption(from: defaultWaitOptionRawValue)
     }
 
     var body: some View {
@@ -37,7 +36,7 @@ struct SettingsView: View {
             .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear(perform: normalizeDelayPreferences)
+            .onAppear(perform: normalizeDefaultWaitOption)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") {
@@ -71,36 +70,35 @@ struct SettingsView: View {
     private var delayCard: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Text("Default wait window")
-                    .font(.headline)
+                HStack(spacing: AppSpacing.md) {
+                    Text("Default wait window")
+                        .font(.headline)
 
-                Picker("Default wait window", selection: $defaultWaitOptionRawValue) {
-                    ForEach(preferredWaitOptions) { option in
-                        Text("\(option.title) · \(option.subtitle)").tag(option.rawValue)
-                    }
-                }
-                .pickerStyle(.inline)
+                    Spacer(minLength: AppSpacing.sm)
 
-                Divider()
-
-                Text("Wait windows")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
-
-                VStack(spacing: AppSpacing.sm) {
-                    ForEach(WaitOption.allCases) { option in
-                        Toggle(isOn: preferredWaitOptionBinding(for: option)) {
-                            VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                                Text(option.title)
-                                    .font(.subheadline.weight(.semibold))
-
-                                Text(option.subtitle)
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
+                    Menu {
+                        ForEach(WaitOption.allCases) { option in
+                            Button {
+                                defaultWaitOptionRawValue = option.rawValue
+                            } label: {
+                                if option == selectedDefaultWaitOption {
+                                    Label("\(option.title) · \(option.subtitle)", systemImage: "checkmark")
+                                } else {
+                                    Text("\(option.title) · \(option.subtitle)")
+                                }
                             }
                         }
-                        .toggleStyle(.switch)
+                    } label: {
+                        HStack(spacing: AppSpacing.xs) {
+                            Text(selectedDefaultWaitOption.title)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption.weight(.semibold))
+                        }
                     }
+                    .font(.body)
                 }
             }
         }
@@ -128,36 +126,9 @@ struct SettingsView: View {
         }
     }
 
-    private func preferredWaitOptionBinding(for option: WaitOption) -> Binding<Bool> {
-        Binding {
-            preferredWaitOptions.contains(option)
-        } set: { isSelected in
-            var options = preferredWaitOptions
-
-            if isSelected {
-                if !options.contains(option) {
-                    options.append(option)
-                }
-            } else if options.count > 1 {
-                options.removeAll { $0 == option }
-            }
-
-            preferredWaitOptionRawValues = AppPreferences.rawValue(for: options)
-            normalizeDefaultWaitOption(preferredOptions: AppPreferences.waitOptions(from: preferredWaitOptionRawValues))
-        }
-    }
-
-    private func normalizeDelayPreferences() {
-        let options = preferredWaitOptions
-        preferredWaitOptionRawValues = AppPreferences.rawValue(for: options)
-        normalizeDefaultWaitOption(preferredOptions: options)
-    }
-
-    private func normalizeDefaultWaitOption(preferredOptions: [WaitOption]) {
-        let defaultWaitOption = AppPreferences.waitOption(from: defaultWaitOptionRawValue)
-
-        if !preferredOptions.contains(defaultWaitOption) {
-            defaultWaitOptionRawValue = preferredOptions.first?.rawValue ?? AppPreferences.defaultWaitOptionRawValue
+    private func normalizeDefaultWaitOption() {
+        if WaitOption(rawValue: defaultWaitOptionRawValue) == nil {
+            defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
         }
     }
 }

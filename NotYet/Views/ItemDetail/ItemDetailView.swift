@@ -198,17 +198,23 @@ struct ItemDetailView: View {
 
     private var earlyNotBoughtCard: some View {
         CardContainer {
-            VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack(alignment: .center, spacing: AppSpacing.md) {
                 Text("Still cooling off")
                     .font(.headline)
 
-                Button("Decide not to buy") {
+                Spacer(minLength: AppSpacing.sm)
+
+                Button {
                     markNotBought()
+                } label: {
+                    Label("Decide no", systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
                 .tint(AppTheme.success)
-                .frame(maxWidth: .infinity)
+                .accessibilityLabel("Decide not to buy now")
             }
         }
     }
@@ -286,7 +292,6 @@ private struct EditPurchaseView: View {
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
     @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
-    @AppStorage(AppPreferences.preferredWaitOptionRawValuesKey) private var preferredWaitOptionRawValues = AppPreferences.defaultPreferredWaitOptionRawValues
 
     @State private var title: String
     @State private var priceInput: String
@@ -327,18 +332,6 @@ private struct EditPurchaseView: View {
 
     private var reminderTime: ReminderTime {
         AppPreferences.reminderTime(hour: reminderHour, minute: reminderMinute)
-    }
-
-    private var availableWaitOptions: [WaitOption] {
-        let preferredOptions = AppPreferences.waitOptions(from: preferredWaitOptionRawValues)
-
-        if preferredOptions.contains(selectedWaitOption) {
-            return preferredOptions
-        }
-
-        return WaitOption.allCases.filter { option in
-            preferredOptions.contains(option) || option == selectedWaitOption
-        }
     }
 
     var body: some View {
@@ -451,7 +444,7 @@ private struct EditPurchaseView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                WaitOptionPicker(selectedOption: $selectedWaitOption, options: availableWaitOptions)
+                WaitOptionPicker(selectedOption: $selectedWaitOption)
 
                 Text("Changing the wait window restarts the cooling-off period.")
                     .font(.footnote)

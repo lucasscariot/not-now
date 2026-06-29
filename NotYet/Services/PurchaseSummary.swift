@@ -5,6 +5,7 @@ struct PurchaseSummary: Equatable {
     let readyCount: Int
     let boughtCount: Int
     let notBoughtCount: Int
+    let pendingMinorUnits: Int
     let savedMinorUnits: Int
     let currencyCode: String
 }

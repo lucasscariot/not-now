@@ -36,7 +36,7 @@ struct HomeView: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.secondaryText)
 
-                        summaryGrid
+                        budgetSummaryGrid
                     }
 
                     WaitingPurchasesView(
@@ -82,7 +82,7 @@ struct HomeView: View {
         }
     }
 
-    private var summaryGrid: some View {
+    private var budgetSummaryGrid: some View {
         LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: AppSpacing.md),
@@ -91,33 +91,23 @@ struct HomeView: View {
             spacing: AppSpacing.md
         ) {
             SummaryCardView(
-                title: "WAITING",
-                value: "\(summary.waitingCount)",
-                caption: "cooling down",
+                title: "AT STAKE",
+                value: moneyFormatter.format(minorUnits: summary.pendingMinorUnits, currencyCode: summary.currencyCode),
+                caption: itemCountCaption(for: summary.waitingCount + summary.readyCount, singular: "pending item", plural: "pending items"),
                 tint: AppTheme.accent
-            )
-
-            SummaryCardView(
-                title: "NOT BOUGHT",
-                value: "\(summary.notBoughtCount)",
-                caption: "decided no",
-                tint: AppTheme.success
-            )
-
-            SummaryCardView(
-                title: "BOUGHT",
-                value: "\(summary.boughtCount)",
-                caption: "decided yes",
-                tint: AppTheme.warning
             )
 
             SummaryCardView(
                 title: "SAVED",
                 value: moneyFormatter.format(minorUnits: summary.savedMinorUnits, currencyCode: summary.currencyCode),
-                caption: "money not spent",
-                tint: .purple
+                caption: itemCountCaption(for: summary.notBoughtCount, singular: "item not bought", plural: "items not bought"),
+                tint: AppTheme.success
             )
         }
+    }
+
+    private func itemCountCaption(for count: Int, singular: String, plural: String) -> String {
+        "\(count) \(count == 1 ? singular : plural)"
     }
 
     private func refresh() {

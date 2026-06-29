@@ -171,6 +171,15 @@ final class PurchaseItemService {
         let readyCount = items.filter { $0.status == .readyForDecision || ($0.status == .waiting && $0.readyAt <= now) }.count
         let boughtCount = items.filter { $0.status == .bought }.count
         let notBoughtItems = items.filter { $0.status == .notBought }
+        let pendingMinorUnits = items.reduce(0) { total, item in
+            guard !item.status.isDecided,
+                  item.currencyCode.uppercased() == currencyCode.uppercased()
+            else {
+                return total
+            }
+
+            return total + (item.priceMinorUnits ?? 0)
+        }
         let savedMinorUnits = notBoughtItems.reduce(0) { total, item in
             guard item.currencyCode.uppercased() == currencyCode.uppercased() else { return total }
             return total + (item.priceMinorUnits ?? 0)
@@ -181,6 +190,7 @@ final class PurchaseItemService {
             readyCount: readyCount,
             boughtCount: boughtCount,
             notBoughtCount: notBoughtItems.count,
+            pendingMinorUnits: pendingMinorUnits,
             savedMinorUnits: savedMinorUnits,
             currencyCode: currencyCode
         )

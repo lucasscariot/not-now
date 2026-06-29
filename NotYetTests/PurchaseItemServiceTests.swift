@@ -238,11 +238,28 @@ final class PurchaseItemServiceTests: XCTestCase {
         XCTAssertEqual(summary.readyCount, 1)
         XCTAssertEqual(summary.boughtCount, 1)
         XCTAssertEqual(summary.notBoughtCount, 2)
+        XCTAssertEqual(summary.pendingMinorUnits, 5_000)
         XCTAssertEqual(summary.savedMinorUnits, 5_000)
     }
 
-    func testSummaryOnlySumsSavedAmountForSelectedCurrency() {
+    func testSummaryOnlySumsBudgetAmountsForSelectedCurrency() {
         let now = Date(timeIntervalSince1970: 40_000)
+        let pendingEUR = PurchaseItem(
+            title: "Pending EUR",
+            priceMinorUnits: 6_000,
+            currencyCode: "EUR",
+            status: .waiting,
+            waitOption: .fiveDays,
+            readyAt: now
+        )
+        let pendingGBP = PurchaseItem(
+            title: "Pending GBP",
+            priceMinorUnits: 9_000,
+            currencyCode: "GBP",
+            status: .readyForDecision,
+            waitOption: .fiveDays,
+            readyAt: now
+        )
         let savedEUR = PurchaseItem(
             title: "Skipped EUR",
             priceMinorUnits: 5_000,
@@ -260,9 +277,14 @@ final class PurchaseItemServiceTests: XCTestCase {
             readyAt: now
         )
 
-        let summary = PurchaseItemService.summary(for: [savedEUR, savedGBP], now: now, currencyCode: "GBP")
+        let summary = PurchaseItemService.summary(
+            for: [pendingEUR, pendingGBP, savedEUR, savedGBP],
+            now: now,
+            currencyCode: "GBP"
+        )
 
         XCTAssertEqual(summary.notBoughtCount, 2)
+        XCTAssertEqual(summary.pendingMinorUnits, 9_000)
         XCTAssertEqual(summary.savedMinorUnits, 7_000)
         XCTAssertEqual(summary.currencyCode, "GBP")
     }
