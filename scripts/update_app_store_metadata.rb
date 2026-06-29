@@ -290,9 +290,9 @@ end
 def app_store_versions(token:, app_id:)
   request(
     :get,
-    "/v1/apps/#{app_id}/appStoreVersions?#{query("filter[platform]" => "IOS", "fields[appStoreVersions]" => "appStoreState,platform,versionString,copyright", "limit" => 200)}",
+    "/v1/apps/#{app_id}/appStoreVersions?#{query("fields[appStoreVersions]" => "appStoreState,platform,versionString,copyright", "limit" => 200)}",
     token
-  ).fetch("data", [])
+  ).fetch("data", []).select { |item| resource_attributes(item).fetch("platform", "IOS") == "IOS" }
 end
 
 def editable_version?(version)
