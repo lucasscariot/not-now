@@ -68,6 +68,35 @@ final class PurchaseItemServiceTests: XCTestCase {
         XCTAssertEqual(notBoughtItem.decidedAt, notBoughtDate)
     }
 
+    func testEarlyNotBoughtDecisionKeepsItemInHistoryAndSavedSummary() throws {
+        let context = try makeContext()
+        let service = PurchaseItemService(context: context)
+        let now = Date(timeIntervalSince1970: 40_000)
+        let decidedAt = Date(timeIntervalSince1970: 41_000)
+
+        let item = try service.createItem(
+            title: "Headphones",
+            priceMinorUnits: 12_500,
+            waitOption: .sevenDays,
+            now: now
+        )
+        item.notificationIdentifier = "pending-reminder"
+        try context.save()
+
+        try service.markNotBought(item, decidedAt: decidedAt)
+
+        let items = try fetchItems(from: context)
+        let summary = PurchaseItemService.summary(for: items, now: now, currencyCode: "EUR")
+
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(item.status, .notBought)
+        XCTAssertEqual(item.decidedAt, decidedAt)
+        XCTAssertNil(item.notificationIdentifier)
+        XCTAssertEqual(summary.waitingCount, 0)
+        XCTAssertEqual(summary.notBoughtCount, 1)
+        XCTAssertEqual(summary.savedMinorUnits, 12_500)
+    }
+
     func testCreateItemAppliesReminderTimeAfterWaitWindow() throws {
         let context = try makeContext()
         let service = PurchaseItemService(context: context)

@@ -39,7 +39,13 @@ struct HomeView: View {
                         summaryGrid
                     }
 
-                    WaitingPurchasesView(items: waitingItems, now: now, onAddItem: onAddItem, onOpen: openItem)
+                    WaitingPurchasesView(
+                        items: waitingItems,
+                        now: now,
+                        onAddItem: onAddItem,
+                        onOpen: openItem,
+                        onNotBought: markNotBought
+                    )
                 }
                 .padding(AppSpacing.md)
             }
@@ -126,5 +132,21 @@ struct HomeView: View {
 
     private func openItem(_ item: PurchaseItem) {
         selectedItem = item
+    }
+
+    private func markNotBought(_ item: PurchaseItem) {
+        cancelReminder(for: item)
+
+        do {
+            try PurchaseItemService(context: modelContext).markNotBought(item)
+            now = Date()
+        } catch {
+            assertionFailure("Failed to mark item not bought: \(error)")
+        }
+    }
+
+    private func cancelReminder(for item: PurchaseItem) {
+        guard let identifier = item.notificationIdentifier else { return }
+        NotificationService.shared.cancelReminder(identifier: identifier)
     }
 }

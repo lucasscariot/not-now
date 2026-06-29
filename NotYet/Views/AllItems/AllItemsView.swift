@@ -52,7 +52,9 @@ struct AllItemsView: View {
                         emptyMessage: "No impulse buys cooling off right now.",
                         items: waitingItems,
                         now: now,
-                        onOpen: openItem
+                        showsEarlyNotBoughtAction: true,
+                        onOpen: openItem,
+                        onNotBought: markNotBought
                     )
 
                     ItemSectionView(

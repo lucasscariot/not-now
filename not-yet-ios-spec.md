@@ -9,6 +9,8 @@
 
 The app is a local-first impulse buying tracker. When a user wants to buy something, they capture the item inside the app instead of purchasing immediately. The app schedules a reminder after a selected cooldown window. Once the cooldown expires, the item becomes ready for decision. The user then marks it as either **Bought** or **Not Bought**. If the user decides not to buy, the app counts the item price as money saved.
 
+If the user decides before the cooldown ends that they definitely do not want the item, they can mark it as **Not Bought** immediately. This is a decision, not deletion: the item stays in history, updates the Not Bought count, contributes to Saved when it has a price, and cancels the pending reminder.
+
 The first implementation should be a native iOS MVP, free, offline-first, and without account creation or backend infrastructure.
 
 ---
@@ -63,6 +65,7 @@ The MVP should include only the core loop:
 - Schedule a local reminder.
 - Show active waiting items.
 - Move expired waiting items into “Ready for decision.”
+- Let the user mark a waiting item as Not Bought before the wait window ends.
 - Let the user mark an item as Bought or Not Bought.
 - Track total Bought, Not Bought, Waiting, and Saved.
 - Browse items by status.
@@ -180,6 +183,12 @@ Global actions:
 
 - **Decision Flow - Users can mark an item as not bought**
 - **Feature - Marking an item as Not Bought moves it to Decided and increments the Not Bought count.**
+
+- **Decision Flow - Users can decide not to buy before the cooling-off period ends**
+- **Feature - Waiting items include a “Decide not to buy” action that marks the item Not Bought immediately.**
+
+- **Decision Flow - Early Not Bought decisions stay in the activity history**
+- **Feature - An early Not Bought decision moves the item to Decided instead of deleting it.**
 
 - **Savings Tracking - Users can track avoided spending**
 - **Feature - When an item is marked Not Bought, its price contributes to the Saved total.**
@@ -485,6 +494,8 @@ When the user marks an item as Not Bought:
 4. Save.
 5. The item price is included in Saved total.
 
+This action is allowed while the item is still waiting. Early Not Bought uses the same status transition, keeps the item in Decided/history, and cancels the pending reminder. Early Bought is not allowed; buying decisions should wait until the item is ready for decision.
+
 ### Saved amount
 
 Saved amount is calculated dynamically:
@@ -664,6 +675,8 @@ Minimum fields:
 
 Waiting item:
 - Show `Ready in X` or `Ready on [date]`
+- Show action:
+  - Decide not to buy
 
 Ready item:
 - Show actions:
@@ -718,6 +731,11 @@ Decided item:
 
 ### Deleted item
 - Cancel pending notification.
+
+### Early Not Bought decision
+- Cancel pending notification.
+- Keep the item in Decided/history.
+- Include the item in Not Bought and Saved totals.
 
 ### Time zone changes
 - Use absolute dates for `readyAt`.
@@ -925,6 +943,16 @@ For MVP, assume one currency: EUR.
 - And the Not Bought count increases by 1
 - And the Saved amount increases by €50
 
+### Early Not Bought decision
+
+- Given an item is still waiting
+- And the item has a price of €50
+- When the user marks it as Not Bought before `readyAt`
+- Then the item moves to Decided
+- And the pending notification is cancelled
+- And the Not Bought count increases by 1
+- And the Saved amount increases by €50
+
 ### Missing price
 
 - Given an item has no price
@@ -965,6 +993,7 @@ Test:
 - Ready item appears after simulated expiry.
 - Mark Bought flow.
 - Mark Not Bought flow.
+- Mark Not Bought before the wait window ends.
 - All Items grouping.
 
 ### Manual tests

@@ -4,6 +4,7 @@ struct PurchaseItemCard: View {
     let item: PurchaseItem
     var now: Date = Date()
     var showsDecisionActions = false
+    var showsEarlyNotBoughtAction = false
     var onOpen: (() -> Void)?
     var onBought: (() -> Void)?
     var onNotBought: (() -> Void)?
@@ -73,6 +74,15 @@ struct PurchaseItemCard: View {
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Not Bought")
                     }
+                } else if showsEarlyNotBoughtAction && item.status == .waiting {
+                    Button("Decide not to buy") {
+                        onNotBought?()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(AppTheme.success)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel("Decide not to buy now")
                 }
             }
         }

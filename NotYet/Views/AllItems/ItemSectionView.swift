@@ -6,6 +6,7 @@ struct ItemSectionView: View {
     let items: [PurchaseItem]
     let now: Date
     var showsDecisionActions = false
+    var showsEarlyNotBoughtAction = false
     var onOpen: (PurchaseItem) -> Void = { _ in }
     var onBought: (PurchaseItem) -> Void = { _ in }
     var onNotBought: (PurchaseItem) -> Void = { _ in }
@@ -24,6 +25,7 @@ struct ItemSectionView: View {
                             item: item,
                             now: now,
                             showsDecisionActions: showsDecisionActions,
+                            showsEarlyNotBoughtAction: showsEarlyNotBoughtAction,
                             onOpen: { onOpen(item) },
                             onBought: { onBought(item) },
                             onNotBought: { onNotBought(item) }

@@ -34,6 +34,8 @@ struct ItemDetailView: View {
 
                     if isReadyForDecision {
                         decisionCard
+                    } else if item.status == .waiting {
+                        earlyNotBoughtCard
                     }
                 }
                 .padding(AppSpacing.md)
@@ -190,6 +192,23 @@ struct ItemDetailView: View {
                     .tint(AppTheme.success)
                     .frame(maxWidth: .infinity)
                 }
+            }
+        }
+    }
+
+    private var earlyNotBoughtCard: some View {
+        CardContainer {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                Text("Still cooling off")
+                    .font(.headline)
+
+                Button("Decide not to buy") {
+                    markNotBought()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(AppTheme.success)
+                .frame(maxWidth: .infinity)
             }
         }
     }
