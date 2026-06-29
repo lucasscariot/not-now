@@ -172,6 +172,13 @@ jobs:
 
           echo "path=$key_path" >> "$GITHUB_OUTPUT"
 
+      - name: Sync App Store metadata
+        env:
+          APP_STORE_METADATA_PATH: app-store/metadata/en-US.json
+          APP_STORE_METADATA_VERSION: ${{ steps.versions.outputs.marketing_version }}
+          CREATE_APP_STORE_VERSION: "true"
+        run: ruby scripts/update_app_store_metadata.rb
+
       - name: Write export options
         run: |
           set -euo pipefail

@@ -1,6 +1,14 @@
 name: App Store Metadata
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app-store/**"
+      - "PRIVACY.md"
+      - "scripts/update_app_store_metadata.rb"
+      - ".github/workflows/app-store-metadata.yml"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -8,29 +16,62 @@ on:
         required: true
         default: false
         type: boolean
+      marketing_version:
+        description: "App Store version to update. Leave blank to use Config/Version.xcconfig."
+        required: false
+        type: string
+      create_version:
+        description: "Create the App Store version if it does not exist."
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   update-metadata:
-    name: Update App Store metadata
+    name: Sync App Store metadata
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     env:
       APP_BUNDLE_ID: fr.scariot.NotYet
-      APP_STORE_NAME: "Not Now: Stop Impulse Buying"
-      APP_STORE_SUBTITLE: "Pause before you buy"
-      APP_STORE_KEYWORDS: "shopping,cooldown,wishlist,spending,saving,budget,cart,purchase,delay,mindful,urge,fomo"
+      APP_STORE_METADATA_PATH: app-store/metadata/en-US.json
       APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
       APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
-      DRY_RUN: ${{ inputs.dry_run }}
+      MANUAL_MARKETING_VERSION: ${{ inputs.marketing_version || '' }}
+      CREATE_APP_STORE_VERSION: ${{ inputs.create_version || github.event_name == 'push' }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Update metadata
+      - name: Validate metadata
+        run: VALIDATE_ONLY=true ruby scripts/update_app_store_metadata.rb
+
+      - name: Resolve metadata version
+        id: version
+        run: |
+          set -euo pipefail
+
+          if [ -n "${MANUAL_MARKETING_VERSION:-}" ]; then
+            marketing_version="$MANUAL_MARKETING_VERSION"
+          else
+            marketing_version="$(sed -n 's/^MARKETING_VERSION *= *\([^ ]*\).*/\1/p' Config/Version.xcconfig)"
+          fi
+
+          if [ -z "$marketing_version" ]; then
+            echo "Could not resolve MARKETING_VERSION." >&2
+            exit 1
+          fi
+
+          echo "marketing_version=$marketing_version" >> "$GITHUB_OUTPUT"
+          echo "Resolved metadata version $marketing_version"
+
+      - name: Sync metadata
+        env:
+          APP_STORE_METADATA_VERSION: ${{ steps.version.outputs.marketing_version }}
         run: ruby scripts/update_app_store_metadata.rb

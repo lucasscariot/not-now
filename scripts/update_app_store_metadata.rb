@@ -9,11 +9,49 @@ require "time"
 require "uri"
 
 BASE_URL = "https://api.appstoreconnect.apple.com"
+DEFAULT_METADATA_PATH = "app-store/metadata/en-US.json"
+EDITABLE_VERSION_STATES = %w[
+  PREPARE_FOR_SUBMISSION
+  DEVELOPER_REJECTED
+  REJECTED
+  METADATA_REJECTED
+  INVALID_BINARY
+].freeze
+
+FIELD_LIMITS = {
+  ["app_info", "name"] => 30,
+  ["app_info", "subtitle"] => 30,
+  ["app_store_version", "promotional_text"] => 170,
+  ["app_store_version", "keywords"] => 100,
+  ["app_store_version", "description"] => 4_000,
+  ["app_store_version", "whats_new"] => 4_000
+}.freeze
+
+REQUIRED_FIELDS = [
+  ["locale"],
+  ["app_info", "name"],
+  ["app_info", "subtitle"],
+  ["app_info", "privacy_policy_url"],
+  ["app_store_version", "description"],
+  ["app_store_version", "keywords"],
+  ["app_store_version", "support_url"]
+].freeze
+
+URL_FIELDS = [
+  ["app_info", "privacy_policy_url"],
+  ["app_info", "privacy_choices_url"],
+  ["app_store_version", "marketing_url"],
+  ["app_store_version", "support_url"]
+].freeze
 
 def required_env(name)
   value = ENV.fetch(name, "").strip
   abort "Missing required environment variable: #{name}" if value.empty?
   value
+end
+
+def truthy_env?(name)
+  %w[1 true yes].include?(ENV.fetch(name, "false").downcase)
 end
 
 def base64url(value)
@@ -80,7 +118,111 @@ def resource_attributes(resource)
   resource.fetch("attributes", {})
 end
 
-def update_app_info_localization(token:, app_id:, locale:, name:, subtitle:, dry_run:)
+def deep_fetch(hash, keys)
+  keys.reduce(hash) do |current, key|
+    current.is_a?(Hash) ? current[key] : nil
+  end
+end
+
+def compact_hash(hash)
+  hash.compact.reject { |_key, value| value.respond_to?(:empty?) && value.empty? }
+end
+
+def camelized_app_info_attributes(app_info)
+  compact_hash(
+    name: app_info["name"],
+    subtitle: app_info["subtitle"],
+    privacyPolicyUrl: app_info["privacy_policy_url"],
+    privacyChoicesUrl: app_info["privacy_choices_url"]
+  )
+end
+
+def camelized_version_localization_attributes(version_metadata)
+  compact_hash(
+    description: version_metadata["description"],
+    keywords: version_metadata["keywords"],
+    marketingUrl: version_metadata["marketing_url"],
+    promotionalText: version_metadata["promotional_text"],
+    supportUrl: version_metadata["support_url"],
+    whatsNew: version_metadata["whats_new"]
+  )
+end
+
+def camelized_version_attributes(version_metadata)
+  compact_hash(
+    copyright: version_metadata["copyright"]
+  )
+end
+
+def valid_url?(value)
+  uri = URI.parse(value)
+  %w[http https].include?(uri.scheme) && !uri.host.to_s.empty?
+rescue URI::InvalidURIError
+  false
+end
+
+def validate_metadata!(metadata)
+  REQUIRED_FIELDS.each do |keys|
+    value = deep_fetch(metadata, keys)
+    abort "Missing required metadata field: #{keys.join(".")}" if value.to_s.strip.empty?
+  end
+
+  locale = metadata.fetch("locale")
+  abort "Only English App Store metadata is supported here; expected locale en-US, got #{locale.inspect}." unless locale == "en-US"
+
+  FIELD_LIMITS.each do |keys, limit|
+    value = deep_fetch(metadata, keys).to_s
+    abort "#{keys.join(".")} is #{value.length} characters; App Store limit is #{limit}." if value.length > limit
+  end
+
+  URL_FIELDS.each do |keys|
+    value = deep_fetch(metadata, keys).to_s.strip
+    next if value.empty?
+
+    abort "#{keys.join(".")} must be an absolute http(s) URL." unless valid_url?(value)
+  end
+
+  scan_strings(metadata) do |path, value|
+    next if value.ascii_only?
+
+    abort "#{path} contains non-ASCII text. Keep App Store metadata English-only and ASCII in this repo."
+  end
+end
+
+def scan_strings(value, path = [], &block)
+  case value
+  when Hash
+    value.each { |key, child| scan_strings(child, path + [key], &block) }
+  when Array
+    value.each_with_index { |child, index| scan_strings(child, path + [index], &block) }
+  when String
+    yield(path.join("."), value)
+  end
+end
+
+def load_metadata(path)
+  abort "Metadata file not found: #{path}" unless File.file?(path)
+
+  metadata = JSON.parse(File.read(path, encoding: "UTF-8"))
+  validate_metadata!(metadata)
+  metadata
+rescue JSON::ParserError => e
+  abort "Invalid metadata JSON in #{path}: #{e.message}"
+end
+
+def find_app(token:, bundle_id:)
+  apps = request(
+    :get,
+    "/v1/apps?#{query("filter[bundleId]" => bundle_id, "fields[apps]" => "name,bundleId,primaryLocale")}",
+    token
+  ).fetch("data", [])
+
+  abort "No App Store Connect app found for bundle ID #{bundle_id}." if apps.empty?
+
+  apps.first
+end
+
+def app_info(token:, app_id:)
   app_infos = request(
     :get,
     "/v1/apps/#{app_id}/appInfos?#{query("fields[appInfos]" => "appStoreState")}",
@@ -89,10 +231,13 @@ def update_app_info_localization(token:, app_id:, locale:, name:, subtitle:, dry
 
   abort "No appInfo resource found for app #{app_id}." if app_infos.empty?
 
-  app_info_id = app_infos.first.fetch("id")
+  app_infos.first
+end
+
+def update_app_info_localization(token:, app_info_id:, locale:, attributes:, dry_run:)
   localizations = request(
     :get,
-    "/v1/appInfos/#{app_info_id}/appInfoLocalizations?#{query("fields[appInfoLocalizations]" => "locale,name,subtitle")}",
+    "/v1/appInfos/#{app_info_id}/appInfoLocalizations?#{query("fields[appInfoLocalizations]" => "locale,name,subtitle,privacyPolicyUrl,privacyChoicesUrl", "limit" => 200)}",
     token
   ).fetch("data", [])
 
@@ -101,23 +246,19 @@ def update_app_info_localization(token:, app_id:, locale:, name:, subtitle:, dry
   payload = {
     data: {
       type: "appInfoLocalizations",
-      attributes: {
-        name: name,
-        subtitle: subtitle
-      }
+      attributes: attributes
     }
   }
 
   if localization
     localization_id = localization.fetch("id")
-    current = resource_attributes(localization)
-    puts "App info localization #{locale}: #{current["name"].inspect} -> #{name.inspect}"
+    puts "Updating app info localization #{locale}"
     return if dry_run
 
     payload[:data][:id] = localization_id
     request(:patch, "/v1/appInfoLocalizations/#{localization_id}", token, payload: payload)
   else
-    puts "Creating app info localization #{locale}: #{name.inspect}"
+    puts "Creating app info localization #{locale}"
     return if dry_run
 
     payload[:data][:relationships] = {
@@ -132,88 +273,184 @@ def update_app_info_localization(token:, app_id:, locale:, name:, subtitle:, dry
   end
 end
 
-def update_keywords_if_possible(token:, app_id:, locale:, keywords:, dry_run:)
-  return if keywords.empty?
-
-  versions = request(
+def app_store_versions(token:, app_id:)
+  request(
     :get,
-    "/v1/apps/#{app_id}/appStoreVersions?#{query("filter[platform]" => "IOS", "fields[appStoreVersions]" => "appStoreState,versionString")}",
+    "/v1/apps/#{app_id}/appStoreVersions?#{query("filter[platform]" => "IOS", "fields[appStoreVersions]" => "appStoreState,platform,versionString,copyright", "limit" => 200)}",
     token
   ).fetch("data", [])
+end
 
-  editable_states = %w[
-    PREPARE_FOR_SUBMISSION
-    DEVELOPER_REJECTED
-    REJECTED
-    METADATA_REJECTED
-    INVALID_BINARY
-  ]
-  version = versions.find { |item| editable_states.include?(resource_attributes(item).fetch("appStoreState", nil)) }
+def editable_version?(version)
+  EDITABLE_VERSION_STATES.include?(resource_attributes(version).fetch("appStoreState", nil))
+end
 
-  unless version
-    warn "No editable iOS app version found; skipped keyword update."
-    return
+def create_app_store_version(token:, app_id:, version_string:, dry_run:)
+  puts "Creating iOS App Store version #{version_string}"
+  return { "id" => "dry-run-version", "attributes" => { "versionString" => version_string, "appStoreState" => "PREPARE_FOR_SUBMISSION" } } if dry_run
+
+  request(
+    :post,
+    "/v1/appStoreVersions",
+    token,
+    payload: {
+      data: {
+        type: "appStoreVersions",
+        attributes: {
+          platform: "IOS",
+          versionString: version_string
+        },
+        relationships: {
+          app: {
+            data: {
+              type: "apps",
+              id: app_id
+            }
+          }
+        }
+      }
+    }
+  ).fetch("data")
+end
+
+def resolve_app_store_version(token:, app_id:, version_string:, create_version:, dry_run:)
+  versions = app_store_versions(token: token, app_id: app_id)
+
+  if version_string.empty?
+    version = versions.find { |item| editable_version?(item) }
+    abort "No editable iOS App Store version found and no APP_STORE_METADATA_VERSION was provided." unless version
+
+    return version
   end
+
+  version = versions.find { |item| resource_attributes(item).fetch("versionString", nil) == version_string }
+  if version
+    state = resource_attributes(version).fetch("appStoreState", "UNKNOWN")
+    abort "App Store version #{version_string} is not editable; current state is #{state}." unless editable_version?(version)
+
+    return version
+  end
+
+  abort "No iOS App Store version #{version_string} found. Set CREATE_APP_STORE_VERSION=true to create it." unless create_version
+
+  create_app_store_version(token: token, app_id: app_id, version_string: version_string, dry_run: dry_run)
+end
+
+def update_app_store_version(token:, version:, attributes:, dry_run:)
+  return if attributes.empty?
 
   version_id = version.fetch("id")
   version_string = resource_attributes(version).fetch("versionString", version_id)
-  localizations = request(
-    :get,
-    "/v1/appStoreVersions/#{version_id}/appStoreVersionLocalizations?#{query("fields[appStoreVersionLocalizations]" => "locale,keywords")}",
-    token
-  ).fetch("data", [])
-
-  localization = localizations.find { |item| resource_attributes(item).fetch("locale", nil) == locale }
-  unless localization
-    warn "No App Store version localization found for #{locale} on version #{version_string}; skipped keyword update."
-    return
-  end
-
-  localization_id = localization.fetch("id")
-  puts "Version #{version_string} keywords #{locale}: updating #{keywords.length} characters"
+  puts "Updating App Store version #{version_string}"
   return if dry_run
 
   request(
     :patch,
-    "/v1/appStoreVersionLocalizations/#{localization_id}",
+    "/v1/appStoreVersions/#{version_id}",
     token,
     payload: {
       data: {
-        type: "appStoreVersionLocalizations",
-        id: localization_id,
-        attributes: {
-          keywords: keywords
-        }
+        type: "appStoreVersions",
+        id: version_id,
+        attributes: attributes
       }
     }
   )
-rescue SystemExit
-  raise
-rescue StandardError => e
-  warn "Keyword update skipped after App Store Connect error: #{e.message}"
+end
+
+def update_version_localization(token:, version:, locale:, attributes:, dry_run:)
+  version_id = version.fetch("id")
+  version_string = resource_attributes(version).fetch("versionString", version_id)
+  localizations = if dry_run && version_id == "dry-run-version"
+                    []
+                  else
+                    request(
+                      :get,
+                      "/v1/appStoreVersions/#{version_id}/appStoreVersionLocalizations?#{query("fields[appStoreVersionLocalizations]" => "locale,description,keywords,marketingUrl,promotionalText,supportUrl,whatsNew", "limit" => 200)}",
+                      token
+                    ).fetch("data", [])
+                  end
+
+  localization = localizations.find { |item| resource_attributes(item).fetch("locale", nil) == locale }
+
+  payload = {
+    data: {
+      type: "appStoreVersionLocalizations",
+      attributes: attributes
+    }
+  }
+
+  if localization
+    localization_id = localization.fetch("id")
+    puts "Updating version #{version_string} localization #{locale}"
+    return if dry_run
+
+    payload[:data][:id] = localization_id
+    request(:patch, "/v1/appStoreVersionLocalizations/#{localization_id}", token, payload: payload)
+  else
+    puts "Creating version #{version_string} localization #{locale}"
+    return if dry_run
+
+    payload[:data][:relationships] = {
+      appStoreVersion: {
+        data: {
+          type: "appStoreVersions",
+          id: version_id
+        }
+      }
+    }
+    request(:post, "/v1/appStoreVersionLocalizations", token, payload: payload)
+  end
+end
+
+metadata_path = ENV.fetch("APP_STORE_METADATA_PATH", DEFAULT_METADATA_PATH)
+metadata = load_metadata(metadata_path)
+puts "Validated App Store metadata at #{metadata_path}"
+
+if truthy_env?("VALIDATE_ONLY")
+  puts "Validation only; no App Store Connect changes made."
+  exit 0
 end
 
 bundle_id = ENV.fetch("APP_BUNDLE_ID", "fr.scariot.NotYet")
-name = required_env("APP_STORE_NAME")
-subtitle = required_env("APP_STORE_SUBTITLE")
-keywords = ENV.fetch("APP_STORE_KEYWORDS", "").strip
-dry_run = ENV.fetch("DRY_RUN", "false") == "true"
+dry_run = truthy_env?("DRY_RUN")
+create_version = truthy_env?("CREATE_APP_STORE_VERSION")
+version_string = ENV.fetch("APP_STORE_METADATA_VERSION", ENV.fetch("MARKETING_VERSION", "")).strip
 token = app_store_token
-
-apps = request(
-  :get,
-  "/v1/apps?#{query("filter[bundleId]" => bundle_id, "fields[apps]" => "name,bundleId,primaryLocale")}",
-  token
-).fetch("data", [])
-
-abort "No App Store Connect app found for bundle ID #{bundle_id}." if apps.empty?
-
-app = apps.first
+app = find_app(token: token, bundle_id: bundle_id)
 app_id = app.fetch("id")
-app_attributes = resource_attributes(app)
-locale = ENV.fetch("APP_STORE_LOCALE", app_attributes.fetch("primaryLocale", "en-US")).strip
+locale = metadata.fetch("locale")
+info = app_info(token: token, app_id: app_id)
+info_id = info.fetch("id")
+version_metadata = metadata.fetch("app_store_version", {})
 
-puts "Updating App Store metadata for #{bundle_id} (app #{app_id}, locale #{locale}, dry_run=#{dry_run})"
-update_app_info_localization(token: token, app_id: app_id, locale: locale, name: name, subtitle: subtitle, dry_run: dry_run)
-update_keywords_if_possible(token: token, app_id: app_id, locale: locale, keywords: keywords, dry_run: dry_run)
-puts "App Store metadata update complete."
+puts "Syncing App Store metadata for #{bundle_id} (app #{app_id}, locale #{locale}, version #{version_string.empty? ? "editable" : version_string}, dry_run=#{dry_run})"
+update_app_info_localization(
+  token: token,
+  app_info_id: info_id,
+  locale: locale,
+  attributes: camelized_app_info_attributes(metadata.fetch("app_info")),
+  dry_run: dry_run
+)
+
+version = resolve_app_store_version(
+  token: token,
+  app_id: app_id,
+  version_string: version_string,
+  create_version: create_version,
+  dry_run: dry_run
+)
+update_app_store_version(
+  token: token,
+  version: version,
+  attributes: camelized_version_attributes(version_metadata),
+  dry_run: dry_run
+)
+update_version_localization(
+  token: token,
+  version: version,
+  locale: locale,
+  attributes: camelized_version_localization_attributes(version_metadata),
+  dry_run: dry_run
+)
+puts "App Store metadata sync complete."
