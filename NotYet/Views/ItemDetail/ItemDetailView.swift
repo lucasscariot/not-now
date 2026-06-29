@@ -286,6 +286,7 @@ private struct EditPurchaseView: View {
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
     @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
+    @AppStorage(AppPreferences.preferredWaitOptionRawValuesKey) private var preferredWaitOptionRawValues = AppPreferences.defaultPreferredWaitOptionRawValues
 
     @State private var title: String
     @State private var priceInput: String
@@ -326,6 +327,18 @@ private struct EditPurchaseView: View {
 
     private var reminderTime: ReminderTime {
         AppPreferences.reminderTime(hour: reminderHour, minute: reminderMinute)
+    }
+
+    private var availableWaitOptions: [WaitOption] {
+        let preferredOptions = AppPreferences.waitOptions(from: preferredWaitOptionRawValues)
+
+        if preferredOptions.contains(selectedWaitOption) {
+            return preferredOptions
+        }
+
+        return WaitOption.allCases.filter { option in
+            preferredOptions.contains(option) || option == selectedWaitOption
+        }
     }
 
     var body: some View {
@@ -438,7 +451,7 @@ private struct EditPurchaseView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                WaitOptionPicker(selectedOption: $selectedWaitOption)
+                WaitOptionPicker(selectedOption: $selectedWaitOption, options: availableWaitOptions)
 
                 Text("Changing the wait window restarts the cooling-off period.")
                     .font(.footnote)

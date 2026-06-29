@@ -11,6 +11,7 @@ struct NewPurchaseView: View {
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.defaultWaitOptionRawValueKey) private var defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
+    @AppStorage(AppPreferences.preferredWaitOptionRawValuesKey) private var preferredWaitOptionRawValues = AppPreferences.defaultPreferredWaitOptionRawValues
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
     @AppStorage(AppPreferences.reminderMinuteKey) private var reminderMinute = AppPreferences.defaultReminderMinute
@@ -45,6 +46,10 @@ struct NewPurchaseView: View {
         AppPreferences.reminderTime(hour: reminderHour, minute: reminderMinute)
     }
 
+    private var preferredWaitOptions: [WaitOption] {
+        AppPreferences.waitOptions(from: preferredWaitOptionRawValues)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -75,7 +80,7 @@ struct NewPurchaseView: View {
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .onAppear {
-                selectedWaitOption = AppPreferences.waitOption(from: defaultWaitOptionRawValue)
+                selectedWaitOption = defaultWaitOption()
             }
             .onChange(of: selectedPhotoItems) { _, newItems in
                 Task {
@@ -169,7 +174,7 @@ struct NewPurchaseView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
-                WaitOptionPicker(selectedOption: $selectedWaitOption)
+                WaitOptionPicker(selectedOption: $selectedWaitOption, options: preferredWaitOptions)
 
                 Text(helperText)
                     .font(.footnote)
@@ -236,11 +241,12 @@ struct NewPurchaseView: View {
 
         isSaving = true
         formError = nil
+        var savedImageFileNames: [String] = []
 
         do {
             let itemID = UUID()
             let selectedImageData = try await loadImageData(from: selectedPhotoItems)
-            let imageFileNames = try imageAttachmentService.saveImages(selectedImageData, for: itemID)
+            savedImageFileNames = try imageAttachmentService.saveImages(selectedImageData, for: itemID)
             let service = PurchaseItemService(context: modelContext)
             let item = try service.createItem(
                 id: itemID,
@@ -251,8 +257,8 @@ struct NewPurchaseView: View {
                 reminderTime: remindersEnabled ? reminderTime : nil,
                 note: note,
                 productURLString: productLink,
-                imageFileNames: imageFileNames,
-                motivationTags: Array(selectedMotivationTags)
+                imageFileNames: savedImageFileNames,
+                motivationTags: orderedMotivationTags()
             )
 
             var warning: String?
@@ -275,9 +281,19 @@ struct NewPurchaseView: View {
             isSaving = false
             onFinished(warning)
         } catch {
+            imageAttachmentService.deleteImages(named: savedImageFileNames)
             isSaving = false
             formError = (error as? LocalizedError)?.errorDescription ?? "Couldn't save this item."
         }
+    }
+
+    private func defaultWaitOption() -> WaitOption {
+        let defaultOption = AppPreferences.waitOption(from: defaultWaitOptionRawValue)
+        return preferredWaitOptions.contains(defaultOption) ? defaultOption : preferredWaitOptions[0]
+    }
+
+    private func orderedMotivationTags() -> [MotivationTag] {
+        MotivationTag.allCases.filter { selectedMotivationTags.contains($0) }
     }
 
     @MainActor

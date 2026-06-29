@@ -26,4 +26,37 @@ final class WaitOptionTests: XCTestCase {
             Date(timeIntervalSince1970: 30 * 24 * 60 * 60)
         )
     }
+
+    func testPreferredWaitOptionsParseValidUniqueOptionsInCanonicalOrder() {
+        let rawValues = [
+            WaitOption.thirtyDays.rawValue,
+            "unknown",
+            WaitOption.fiveDays.rawValue,
+            WaitOption.fiveDays.rawValue
+        ].joined(separator: ",")
+
+        XCTAssertEqual(
+            AppPreferences.waitOptions(from: rawValues),
+            [.fiveDays, .thirtyDays]
+        )
+    }
+
+    func testPreferredWaitOptionsFallbackWhenStoredValueIsInvalid() {
+        XCTAssertEqual(AppPreferences.waitOptions(from: "unknown"), WaitOption.allCases)
+    }
+
+    func testPreferredWaitOptionRawValueNormalizesSelection() {
+        XCTAssertEqual(
+            AppPreferences.rawValue(for: [.thirtyDays, .fiveDays, .fiveDays]),
+            [
+                WaitOption.fiveDays.rawValue,
+                WaitOption.thirtyDays.rawValue
+            ].joined(separator: ",")
+        )
+
+        XCTAssertEqual(
+            AppPreferences.rawValue(for: []),
+            AppPreferences.defaultPreferredWaitOptionRawValues
+        )
+    }
 }
