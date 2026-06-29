@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.4.0...not-yet-v0.5.0) (2026-06-29)
+
+
+### Features
+
+* add configurable wait windows ([fc34d41](https://github.com/lucasscariot/not-now/commit/fc34d4167d3054962af07e1af4ece792c1c6b378))
+* add early not bought decision ([b613f6a](https://github.com/lucasscariot/not-now/commit/b613f6a769c502cffcb6864ae8b9fc09655c3dbd))
+
 ## [0.4.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.3.0...not-yet-v0.4.0) (2026-06-28)
 
 
