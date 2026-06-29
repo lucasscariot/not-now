@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.5.0...not-yet-v0.6.0) (2026-06-29)
+
+
+### Features
+
+* refine purchase summary and settings UI ([12533d0](https://github.com/lucasscariot/not-now/commit/12533d0a0f470775248da7f24e8da29406a506fd))
+
 ## [0.5.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.4.0...not-yet-v0.5.0) (2026-06-29)
 
 
