@@ -261,6 +261,7 @@ def update_app_info_localization(token:, app_info_id:, locale:, attributes:, dry
     puts "Creating app info localization #{locale}"
     return if dry_run
 
+    payload[:data][:attributes] = attributes.merge(locale: locale)
     payload[:data][:relationships] = {
       appInfo: {
         data: {
@@ -391,6 +392,7 @@ def update_version_localization(token:, version:, locale:, attributes:, dry_run:
     puts "Creating version #{version_string} localization #{locale}"
     return if dry_run
 
+    payload[:data][:attributes] = attributes.merge(locale: locale)
     payload[:data][:relationships] = {
       appStoreVersion: {
         data: {
