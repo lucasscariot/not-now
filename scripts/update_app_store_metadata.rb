@@ -83,7 +83,7 @@ def app_store_token
   "#{signing_input}.#{base64url(signature)}"
 end
 
-def request(method, path, token, payload: nil)
+def request(method, path, token, payload: nil, fatal: true)
   uri = URI("#{BASE_URL}#{path}")
   request_class = {
     get: Net::HTTP::Get,
@@ -104,10 +104,15 @@ def request(method, path, token, payload: nil)
   end
 
   unless response.code.to_i.between?(200, 299)
-    abort "App Store Connect request failed (#{method.upcase} #{path}): #{response.code} #{response.body}"
-  end
+    message = "App Store Connect request failed (#{method.upcase} #{path}): #{response.code} #{response.body}"
+    abort message if fatal
 
-  response.body.empty? ? {} : JSON.parse(response.body)
+    warn message
+    body = response.body.empty? ? {} : JSON.parse(response.body)
+    body.merge("_error_message" => message, "_status" => response.code.to_i)
+  else
+    response.body.empty? ? {} : JSON.parse(response.body)
+  end
 end
 
 def query(params)
@@ -159,6 +164,14 @@ def valid_url?(value)
   %w[http https].include?(uri.scheme) && !uri.host.to_s.empty?
 rescue URI::InvalidURIError
   false
+end
+
+def app_store_error_details(result)
+  result.fetch("errors", []).map { |error| error.fetch("detail", "") }
+end
+
+def blocked_version_creation?(result)
+  app_store_error_details(result).any? { |detail| detail.include?("cannot create a new version") }
 end
 
 def validate_metadata!(metadata)
@@ -290,10 +303,11 @@ def create_app_store_version(token:, app_id:, version_string:, dry_run:)
   puts "Creating iOS App Store version #{version_string}"
   return { "id" => "dry-run-version", "attributes" => { "versionString" => version_string, "appStoreState" => "PREPARE_FOR_SUBMISSION" } } if dry_run
 
-  request(
+  result = request(
     :post,
     "/v1/appStoreVersions",
     token,
+    fatal: false,
     payload: {
       data: {
         type: "appStoreVersions",
@@ -311,7 +325,15 @@ def create_app_store_version(token:, app_id:, version_string:, dry_run:)
         }
       }
     }
-  ).fetch("data")
+  )
+  if blocked_version_creation?(result)
+    warn "Skipping App Store version metadata for #{version_string}: App Store Connect does not allow creating a new version in the current app state."
+    return nil
+  end
+
+  abort result.fetch("_error_message", "Could not create App Store version #{version_string}.") unless result.key?("data")
+
+  result.fetch("data")
 end
 
 def resolve_app_store_version(token:, app_id:, version_string:, create_version:, dry_run:)
@@ -338,6 +360,7 @@ def resolve_app_store_version(token:, app_id:, version_string:, create_version:,
 end
 
 def update_app_store_version(token:, version:, attributes:, dry_run:)
+  return unless version
   return if attributes.empty?
 
   version_id = version.fetch("id")
@@ -360,6 +383,8 @@ def update_app_store_version(token:, version:, attributes:, dry_run:)
 end
 
 def update_version_localization(token:, version:, locale:, attributes:, dry_run:)
+  return unless version
+
   version_id = version.fetch("id")
   version_string = resource_attributes(version).fetch("versionString", version_id)
   localizations = if dry_run && version_id == "dry-run-version"

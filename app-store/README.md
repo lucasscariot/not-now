@@ -14,6 +14,8 @@ Run the `App Store Metadata` workflow from GitHub Actions to sync the listing te
 
 The `iOS App Store Connect` workflow also syncs this metadata for the marketing version it uploads, so release builds and App Store listing text stay aligned.
 
+If App Store Connect does not allow creating a new editable version yet, the workflow still syncs app-level metadata such as name, subtitle, and privacy URL. Version-specific text such as description, keywords, and release notes is kept here and will sync once an editable App Store version exists.
+
 Required repository secrets are the same App Store Connect secrets used by the iOS upload workflow:
 
 - `APP_STORE_CONNECT_API_KEY_ID`
