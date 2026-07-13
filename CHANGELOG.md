@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.7.0...not-yet-v0.8.0) (2026-07-13)
+
+
+### Features
+
+* **purchase:** autofill products from links ([13461aa](https://github.com/lucasscariot/not-now/commit/13461aa034b84b63165d433ecaba6a75bba9bb44))
+
 ## [0.7.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.6.0...not-yet-v0.7.0) (2026-07-13)
 
 
