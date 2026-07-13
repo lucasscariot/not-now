@@ -18,6 +18,8 @@ struct SummaryCardView: View {
                     .font(.system(.title2, design: .rounded, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: value)
 
                 Text(caption)
                     .font(.caption)

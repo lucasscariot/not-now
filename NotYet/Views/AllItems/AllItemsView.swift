@@ -10,6 +10,7 @@ struct AllItemsView: View {
 
     @State private var now = Date()
     @State private var selectedItem: PurchaseItem?
+    @State private var decisionFeedback: DecisionFeedback?
 
     private var readyItems: [PurchaseItem] {
         items
@@ -82,6 +83,7 @@ struct AllItemsView: View {
                     selectedItem = nil
                 }
             }
+            .decisionFeedbackOverlay($decisionFeedback)
         }
     }
 
@@ -135,6 +137,7 @@ struct AllItemsView: View {
         do {
             try PurchaseItemService(context: modelContext).markBought(item)
             now = Date()
+            presentDecisionFeedback(.bought(), binding: $decisionFeedback)
         } catch {
             assertionFailure("Failed to mark item bought: \(error)")
         }
@@ -146,6 +149,10 @@ struct AllItemsView: View {
         do {
             try PurchaseItemService(context: modelContext).markNotBought(item)
             now = Date()
+            presentDecisionFeedback(
+                .notBought(item: item, items: items),
+                binding: $decisionFeedback
+            )
         } catch {
             assertionFailure("Failed to mark item not bought: \(error)")
         }

@@ -9,10 +9,12 @@ struct ItemDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query(sort: \PurchaseItem.createdAt, order: .reverse) private var items: [PurchaseItem]
 
     @State private var now = Date()
     @State private var isShowingEdit = false
     @State private var isConfirmingDelete = false
+    @State private var decisionFeedback: DecisionFeedback?
 
     private let moneyFormatter = MoneyFormatter()
     private let imageAttachmentService = ImageAttachmentService()
@@ -80,6 +82,7 @@ struct ItemDetailView: View {
                 Button("Delete item", role: .destructive, action: deleteItem)
                 Button("Cancel", role: .cancel) {}
             }
+            .decisionFeedbackOverlay($decisionFeedback)
         }
     }
 
@@ -246,6 +249,7 @@ struct ItemDetailView: View {
         do {
             try PurchaseItemService(context: modelContext).markBought(item)
             now = Date()
+            presentDecisionFeedback(.bought(), binding: $decisionFeedback)
         } catch {
             assertionFailure("Failed to mark item bought: \(error)")
         }
@@ -257,6 +261,10 @@ struct ItemDetailView: View {
         do {
             try PurchaseItemService(context: modelContext).markNotBought(item)
             now = Date()
+            presentDecisionFeedback(
+                .notBought(item: item, items: items),
+                binding: $decisionFeedback
+            )
         } catch {
             assertionFailure("Failed to mark item not bought: \(error)")
         }

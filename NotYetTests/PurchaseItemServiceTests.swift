@@ -289,6 +289,51 @@ final class PurchaseItemServiceTests: XCTestCase {
         XCTAssertEqual(summary.currencyCode, "GBP")
     }
 
+    func testNotBoughtFeedbackIncludesItemAndTotalSavedAmounts() {
+        let formatter = MoneyFormatter()
+        let earlierItem = PurchaseItem(
+            title: "Earlier skip",
+            priceMinorUnits: 1_000,
+            currencyCode: "EUR",
+            status: .notBought,
+            waitOption: .fiveDays,
+            readyAt: Date()
+        )
+        let currentItem = PurchaseItem(
+            title: "Current skip",
+            priceMinorUnits: 2_500,
+            currencyCode: "EUR",
+            status: .notBought,
+            waitOption: .fiveDays,
+            readyAt: Date()
+        )
+
+        let feedback = DecisionFeedback.notBought(
+            item: currentItem,
+            items: [earlierItem, currentItem]
+        )
+
+        XCTAssertEqual(feedback.kind, .notBought)
+        XCTAssertEqual(
+            feedback.title,
+            "\(formatter.format(minorUnits: 2_500, currencyCode: "EUR")) stayed with you"
+        )
+        XCTAssertEqual(
+            feedback.message,
+            "\(formatter.format(minorUnits: 3_500, currencyCode: "EUR")) saved in total."
+        )
+    }
+
+    func testBoughtFeedbackUsesNeutralCopyAndUniquePresentationID() {
+        let firstFeedback = DecisionFeedback.bought()
+        let secondFeedback = DecisionFeedback.bought()
+
+        XCTAssertEqual(firstFeedback.kind, .bought)
+        XCTAssertEqual(firstFeedback.title, "Decision logged")
+        XCTAssertTrue(firstFeedback.message.contains("No judgment"))
+        XCTAssertNotEqual(firstFeedback.id, secondFeedback.id)
+    }
+
     func testNotificationIdentifierPersists() throws {
         let context = try makeContext()
         let service = PurchaseItemService(context: context)

@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var now = Date()
     @State private var selectedItem: PurchaseItem?
     @State private var isShowingSettings = false
+    @State private var decisionFeedback: DecisionFeedback?
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
@@ -69,6 +70,7 @@ struct HomeView: View {
             .sheet(isPresented: $isShowingSettings) {
                 SettingsView()
             }
+            .decisionFeedbackOverlay($decisionFeedback)
         }
     }
 
@@ -143,6 +145,10 @@ struct HomeView: View {
         do {
             try PurchaseItemService(context: modelContext).markNotBought(item)
             now = Date()
+            presentDecisionFeedback(
+                .notBought(item: item, items: items),
+                binding: $decisionFeedback
+            )
         } catch {
             assertionFailure("Failed to mark item not bought: \(error)")
         }
