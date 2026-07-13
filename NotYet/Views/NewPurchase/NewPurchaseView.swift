@@ -25,6 +25,9 @@ struct NewPurchaseView: View {
     @State private var selectedPhotoPreviews: [UIImage] = []
     @State private var formError: String?
     @State private var isSaving = false
+    @State private var isShowingOptionalDetails = false
+
+    @FocusState private var isTitleFocused: Bool
 
     private let moneyFormatter = MoneyFormatter()
     private let imageAttachmentService = ImageAttachmentService()
@@ -53,8 +56,7 @@ struct NewPurchaseView: View {
                         header
                         createCard
                         waitWindowCard
-                        motivationCard
-                        attachmentsCard
+                        optionalDetailsCard
                     }
                     .padding(AppSpacing.md)
                 }
@@ -76,6 +78,9 @@ struct NewPurchaseView: View {
             .navigationBarHidden(true)
             .onAppear {
                 selectedWaitOption = defaultWaitOption()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    isTitleFocused = true
+                }
             }
             .onChange(of: selectedPhotoItems) { _, newItems in
                 Task {
@@ -112,6 +117,7 @@ struct NewPurchaseView: View {
                 TextField("Item name", text: $title)
                     .textInputAutocapitalization(.sentences)
                     .font(.title3.weight(.semibold))
+                    .focused($isTitleFocused)
                     .padding(AppSpacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -120,38 +126,6 @@ struct NewPurchaseView: View {
                     .accessibilityLabel("Item name")
 
                 PriceInputView(value: $priceInput, isValid: isPriceValid, currencyCode: defaultCurrencyCode)
-
-                VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    Text("Add note (optional)")
-                        .font(.subheadline.weight(.semibold))
-
-                    TextEditor(text: $note)
-                        .frame(minHeight: 92)
-                        .padding(AppSpacing.sm)
-                        .scrollContentBackground(.hidden)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(AppTheme.subtleBackground)
-                        )
-                        .accessibilityLabel("Add note optional")
-                }
-
-                VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    Text("Add link (optional)")
-                        .font(.subheadline.weight(.semibold))
-
-                    TextField("https://example.com/product", text: $productLink)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .font(.body)
-                        .padding(AppSpacing.md)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(AppTheme.subtleBackground)
-                        )
-                        .accessibilityLabel("Add link optional")
-                }
 
                 if let formError {
                     Text(formError)
@@ -178,42 +152,117 @@ struct NewPurchaseView: View {
         }
     }
 
-    private var motivationCard: some View {
+    private var optionalDetailsCard: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Text("What's driving this?")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        isShowingOptionalDetails.toggle()
+                    }
+                } label: {
+                    HStack(spacing: AppSpacing.md) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                            Text(isShowingOptionalDetails ? "Optional details" : "Add details")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
 
-                MotivationTagPicker(selectedTags: $selectedMotivationTags)
+                            Text("Note, link, motivation, or images")
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+
+                        Spacer(minLength: AppSpacing.sm)
+
+                        Image(systemName: "chevron.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .rotationEffect(.degrees(isShowingOptionalDetails ? 180 : 0))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isShowingOptionalDetails ? "Hide optional details" : "Add optional details")
+
+                if isShowingOptionalDetails {
+                    Divider()
+
+                    noteField
+                    linkField
+                    motivationField
+                    imagesField
+                }
             }
         }
     }
 
-    private var attachmentsCard: some View {
-        CardContainer {
-            VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Text("Add images (optional)")
+    private var noteField: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            Text("Note")
+                .font(.subheadline.weight(.semibold))
+
+            TextEditor(text: $note)
+                .frame(minHeight: 92)
+                .padding(AppSpacing.sm)
+                .scrollContentBackground(.hidden)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(AppTheme.subtleBackground)
+                )
+                .accessibilityLabel("Optional note")
+        }
+    }
+
+    private var linkField: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            Text("Link")
+                .font(.subheadline.weight(.semibold))
+
+            TextField("https://example.com/product", text: $productLink)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .font(.body)
+                .padding(AppSpacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(AppTheme.subtleBackground)
+                )
+                .accessibilityLabel("Optional link")
+        }
+    }
+
+    private var motivationField: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            Text("What's driving this?")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+
+            MotivationTagPicker(selectedTags: $selectedMotivationTags)
+        }
+    }
+
+    private var imagesField: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            Text("Images")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+
+            PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 4, matching: .images) {
+                Label("Choose images", systemImage: "photo.on.rectangle.angled")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
 
-                PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 4, matching: .images) {
-                    Label("Choose images", systemImage: "photo.on.rectangle.angled")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-
-                if !selectedPhotoPreviews.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AppSpacing.sm) {
-                            ForEach(Array(selectedPhotoPreviews.enumerated()), id: \.offset) { _, image in
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: 74, height: 74)
-                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            }
+            if !selectedPhotoPreviews.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: AppSpacing.sm) {
+                        ForEach(Array(selectedPhotoPreviews.enumerated()), id: \.offset) { _, image in
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 74, height: 74)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                     }
                 }
