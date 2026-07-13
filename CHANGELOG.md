@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.6.0...not-yet-v0.7.0) (2026-07-13)
+
+
+### Features
+
+* **decisions:** celebrate intentional choices ([28f7104](https://github.com/lucasscariot/not-now/commit/28f710402e1b55c1d0bc1ee6b557c7e85b573711))
+* **onboarding:** guide first-time users ([662faab](https://github.com/lucasscariot/not-now/commit/662faab69063695d55d687038c77ff9ad2ab2f2f))
+* **purchase:** simplify impulse capture ([6bab3bc](https://github.com/lucasscariot/not-now/commit/6bab3bc01e44c588114ba291a95c8ab0d97871cd))
+
+
+### Bug Fixes
+
+* clear release signing identity for archive ([d0cb892](https://github.com/lucasscariot/not-now/commit/d0cb892c9c002644a23b112b2575237a28bacc8c))
+
 ## [0.6.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.5.0...not-yet-v0.6.0) (2026-06-29)
 
 
