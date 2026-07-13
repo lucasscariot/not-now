@@ -43,6 +43,8 @@ private struct RootView: View {
     @State private var isShowingNewPurchase = false
     @State private var notificationWarning: String?
 
+    @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
+
     var body: some View {
         TabView(selection: $router.selectedTab) {
             HomeView(onAddItem: showNewPurchase)
@@ -60,6 +62,7 @@ private struct RootView: View {
         .tint(AppTheme.accent)
         .sheet(isPresented: $isShowingNewPurchase) {
             NewPurchaseView { warning in
+                hasCompletedFirstCapture = true
                 isShowingNewPurchase = false
                 notificationWarning = warning
             }

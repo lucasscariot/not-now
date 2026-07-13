@@ -6,6 +6,7 @@ enum AppPreferences {
     static let remindersEnabledKey = "remindersEnabled"
     static let reminderHourKey = "reminderHour"
     static let reminderMinuteKey = "reminderMinute"
+    static let hasCompletedFirstCaptureKey = "hasCompletedFirstCapture"
 
     static let defaultCurrencyCode = "EUR"
     static let defaultWaitOptionRawValue = WaitOption.fiveDays.rawValue

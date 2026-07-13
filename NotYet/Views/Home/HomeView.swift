@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var isShowingSettings = false
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
+    @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
 
     private let moneyFormatter = MoneyFormatter()
 
@@ -25,27 +26,35 @@ struct HomeView: View {
             .sorted { $0.readyAt < $1.readyAt }
     }
 
+    private var isFirstUse: Bool {
+        items.isEmpty && !hasCompletedFirstCapture
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
                     header
 
-                    VStack(alignment: .leading, spacing: AppSpacing.md) {
-                        Text("Impulse buying summary")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.secondaryText)
+                    if isFirstUse {
+                        FirstUseCard(onAddItem: onAddItem)
+                    } else {
+                        VStack(alignment: .leading, spacing: AppSpacing.md) {
+                            Text("Impulse buying summary")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.secondaryText)
 
-                        budgetSummaryGrid
+                            budgetSummaryGrid
+                        }
+
+                        WaitingPurchasesView(
+                            items: waitingItems,
+                            now: now,
+                            onAddItem: onAddItem,
+                            onOpen: openItem,
+                            onNotBought: markNotBought
+                        )
                     }
-
-                    WaitingPurchasesView(
-                        items: waitingItems,
-                        now: now,
-                        onAddItem: onAddItem,
-                        onOpen: openItem,
-                        onNotBought: markNotBought
-                    )
                 }
                 .padding(AppSpacing.md)
             }
@@ -111,6 +120,10 @@ struct HomeView: View {
     }
 
     private func refresh() {
+        if !items.isEmpty {
+            hasCompletedFirstCapture = true
+        }
+
         now = Date()
         do {
             try ReadinessService(context: modelContext).updateReadiness(for: items, now: now)
@@ -138,5 +151,84 @@ struct HomeView: View {
     private func cancelReminder(for item: PurchaseItem) {
         guard let identifier = item.notificationIdentifier else { return }
         NotificationService.shared.cancelReminder(identifier: identifier)
+    }
+}
+
+private struct FirstUseCard: View {
+    let onAddItem: () -> Void
+
+    var body: some View {
+        CardContainer(padding: AppSpacing.lg) {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                Image(systemName: "hand.raised.fill")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 52, height: 52)
+                    .background(
+                        Circle()
+                            .fill(AppTheme.accent.opacity(0.14))
+                    )
+
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Pause the impulse. Decide later.")
+                        .font(.title2.weight(.bold))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Give the urge time to cool down before it becomes spending.")
+                        .font(.body)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    FirstUseStep(
+                        systemName: "square.and.pencil",
+                        title: "Save it",
+                        detail: "Capture what you want in seconds."
+                    )
+                    FirstUseStep(
+                        systemName: "clock",
+                        title: "Wait",
+                        detail: "Let the initial urge pass."
+                    )
+                    FirstUseStep(
+                        systemName: "checkmark.circle",
+                        title: "Decide",
+                        detail: "Come back with a clearer head."
+                    )
+                }
+
+                Label("No account. Your purchase log stays on this device.", systemImage: "lock.shield")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                PrimaryButton(title: "Pause my first purchase", action: onAddItem)
+            }
+        }
+    }
+}
+
+private struct FirstUseStep: View {
+    let systemName: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: AppSpacing.md) {
+            Image(systemName: systemName)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(AppTheme.accent)
+                .frame(width: 28, height: 28)
+
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+        }
     }
 }
