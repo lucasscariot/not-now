@@ -17,6 +17,7 @@ struct NewPurchaseView: View {
 
     @State private var title = ""
     @State private var priceInput = ""
+    @State private var itemCurrencyCode = AppPreferences.defaultCurrencyCode
     @State private var selectedWaitOption: WaitOption = .fiveDays
     @State private var note = ""
     @State private var productLink = ""
@@ -25,12 +26,16 @@ struct NewPurchaseView: View {
     @State private var selectedPhotoPreviews: [UIImage] = []
     @State private var formError: String?
     @State private var isSaving = false
+    @State private var isFetchingProductDetails = false
+    @State private var productFetchMessage: String?
+    @State private var productFetchFailed = false
     @State private var isShowingOptionalDetails = false
 
     @FocusState private var isTitleFocused: Bool
 
     private let moneyFormatter = MoneyFormatter()
     private let imageAttachmentService = ImageAttachmentService()
+    private let productDetailsFetcher = ProductDetailsFetcher()
 
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -41,7 +46,13 @@ struct NewPurchaseView: View {
     }
 
     private var canSubmit: Bool {
-        !trimmedTitle.isEmpty && isPriceValid && !isSaving
+        !trimmedTitle.isEmpty && isPriceValid && !isSaving && !isFetchingProductDetails
+    }
+
+    private var canFetchProductDetails: Bool {
+        !productLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !isFetchingProductDetails
+            && !isSaving
     }
 
     private var reminderTime: ReminderTime {
@@ -77,6 +88,7 @@ struct NewPurchaseView: View {
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .onAppear {
+                itemCurrencyCode = defaultCurrencyCode
                 selectedWaitOption = defaultWaitOption()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     isTitleFocused = true
@@ -86,6 +98,9 @@ struct NewPurchaseView: View {
                 Task {
                     await loadPhotoPreviews(from: newItems)
                 }
+            }
+            .onChange(of: productLink) { _, _ in
+                productFetchMessage = nil
             }
         }
     }
@@ -114,6 +129,10 @@ struct NewPurchaseView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
 
+                productLinkField
+
+                Divider()
+
                 TextField("Item name", text: $title)
                     .textInputAutocapitalization(.sentences)
                     .font(.title3.weight(.semibold))
@@ -125,7 +144,7 @@ struct NewPurchaseView: View {
                     )
                     .accessibilityLabel("Item name")
 
-                PriceInputView(value: $priceInput, isValid: isPriceValid, currencyCode: defaultCurrencyCode)
+                PriceInputView(value: $priceInput, isValid: isPriceValid, currencyCode: itemCurrencyCode)
 
                 if let formError {
                     Text(formError)
@@ -166,7 +185,7 @@ struct NewPurchaseView: View {
                                 .font(.headline)
                                 .foregroundStyle(.primary)
 
-                            Text("Note, link, motivation, or images")
+                            Text("Note, motivation, or images")
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
@@ -187,7 +206,6 @@ struct NewPurchaseView: View {
                     Divider()
 
                     noteField
-                    linkField
                     motivationField
                     imagesField
                 }
@@ -212,22 +230,66 @@ struct NewPurchaseView: View {
         }
     }
 
-    private var linkField: some View {
+    private var productLinkField: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            Text("Link")
+            Text("Product link (optional)")
                 .font(.subheadline.weight(.semibold))
 
-            TextField("https://example.com/product", text: $productLink)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .font(.body)
-                .padding(AppSpacing.md)
-                .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(AppTheme.subtleBackground)
+            Text("Paste a product page and we'll fill in what we can.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+
+            HStack(spacing: AppSpacing.sm) {
+                TextField("https://shop.com/product", text: $productLink)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .font(.body)
+                    .padding(AppSpacing.md)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(AppTheme.subtleBackground)
+                    )
+                    .accessibilityLabel("Product link optional")
+                    .onSubmit {
+                        guard canFetchProductDetails else { return }
+                        Task {
+                            await fetchProductDetails()
+                        }
+                    }
+
+                Button {
+                    Task {
+                        await fetchProductDetails()
+                    }
+                } label: {
+                    Group {
+                        if isFetchingProductDetails {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("Fetch")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                    .frame(minWidth: 48, minHeight: 28)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .disabled(!canFetchProductDetails)
+                .accessibilityLabel("Fetch product details")
+            }
+
+            if let productFetchMessage {
+                Label(
+                    productFetchMessage,
+                    systemImage: productFetchFailed ? "exclamationmark.circle.fill" : "checkmark.circle.fill"
                 )
-                .accessibilityLabel("Optional link")
+                .font(.caption)
+                .foregroundStyle(productFetchFailed ? Color.red : AppTheme.success)
+            }
         }
     }
 
@@ -296,7 +358,7 @@ struct NewPurchaseView: View {
                 id: itemID,
                 title: title,
                 priceMinorUnits: moneyFormatter.parseToMinorUnits(priceInput),
-                currencyCode: defaultCurrencyCode,
+                currencyCode: itemCurrencyCode,
                 waitOption: selectedWaitOption,
                 reminderTime: remindersEnabled ? reminderTime : nil,
                 note: note,
@@ -337,6 +399,48 @@ struct NewPurchaseView: View {
 
     private func orderedMotivationTags() -> [MotivationTag] {
         MotivationTag.allCases.filter { selectedMotivationTags.contains($0) }
+    }
+
+    @MainActor
+    private func fetchProductDetails() async {
+        guard canFetchProductDetails else { return }
+
+        isFetchingProductDetails = true
+        productFetchMessage = nil
+        productFetchFailed = false
+        formError = nil
+        defer { isFetchingProductDetails = false }
+
+        do {
+            let details = try await productDetailsFetcher.fetch(from: productLink)
+
+            if let fetchedTitle = details.title {
+                title = fetchedTitle
+            }
+            if let fetchedPrice = details.priceMinorUnits {
+                priceInput = moneyFormatter.inputString(minorUnits: fetchedPrice)
+            }
+            if let fetchedCurrency = details.currencyCode {
+                itemCurrencyCode = fetchedCurrency
+            }
+
+            switch (details.title, details.priceMinorUnits) {
+            case (.some, .some):
+                productFetchMessage = "Name and price filled in. Check them before saving."
+            case (.some, .none):
+                productFetchMessage = "Name filled in. We couldn't find a price."
+            case (.none, .some):
+                productFetchMessage = "Price filled in. Add or check the name."
+            case (.none, .none):
+                break
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            productFetchFailed = true
+            productFetchMessage = (error as? LocalizedError)?.errorDescription
+                ?? "We couldn't fetch this product. Add the details manually."
+        }
     }
 
     @MainActor
