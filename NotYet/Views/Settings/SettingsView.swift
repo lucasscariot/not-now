@@ -3,7 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
+    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var mainCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.defaultWaitOptionRawValueKey) private var defaultWaitOptionRawValue = AppPreferences.defaultWaitOptionRawValue
     @AppStorage(AppPreferences.remindersEnabledKey) private var remindersEnabled = AppPreferences.defaultRemindersEnabled
     @AppStorage(AppPreferences.reminderHourKey) private var reminderHour = AppPreferences.defaultReminderHour
@@ -50,17 +50,17 @@ struct SettingsView: View {
     private var currencyCard: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                Text("Default currency")
+                Text("Main currency")
                     .font(.headline)
 
-                Picker("Default currency", selection: $defaultCurrencyCode) {
+                Picker("Main currency", selection: $mainCurrencyCode) {
                     ForEach(AppPreferences.supportedCurrencyCodes, id: \.self) { code in
                         Text(code).tag(code)
                     }
                 }
                 .pickerStyle(.segmented)
 
-                Text("New items and the Saved dashboard total use this currency.")
+                Text("New items use this currency by default. Dashboard totals are converted to it.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }

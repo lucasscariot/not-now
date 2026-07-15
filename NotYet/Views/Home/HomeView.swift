@@ -11,14 +11,21 @@ struct HomeView: View {
     @State private var selectedItem: PurchaseItem?
     @State private var isShowingSettings = false
     @State private var decisionFeedback: DecisionFeedback?
+    @State private var exchangeRates: ExchangeRateTable?
 
-    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var defaultCurrencyCode = AppPreferences.defaultCurrencyCode
+    @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var mainCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
 
     private let moneyFormatter = MoneyFormatter()
+    private let exchangeRateService = ExchangeRateService()
 
     private var summary: PurchaseSummary {
-        PurchaseItemService.summary(for: items, now: now, currencyCode: defaultCurrencyCode)
+        PurchaseItemService.summary(
+            for: items,
+            now: now,
+            currencyCode: mainCurrencyCode,
+            exchangeRates: exchangeRates
+        )
     }
 
     private var waitingItems: [PurchaseItem] {
@@ -46,6 +53,12 @@ struct HomeView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
 
                             budgetSummaryGrid
+
+                            if let exchangeRateStatusText {
+                                Text(exchangeRateStatusText)
+                                    .font(.caption2)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                            }
                         }
 
                         WaitingPurchasesView(
@@ -62,6 +75,9 @@ struct HomeView: View {
             .background(AppTheme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .onAppear(perform: refresh)
+            .task(id: mainCurrencyCode) {
+                exchangeRates = await exchangeRateService.loadLatest()
+            }
             .sheet(item: $selectedItem) { item in
                 ItemDetailView(item: item) {
                     selectedItem = nil
@@ -103,18 +119,56 @@ struct HomeView: View {
         ) {
             SummaryCardView(
                 title: "AT STAKE",
-                value: moneyFormatter.format(minorUnits: summary.pendingMinorUnits, currencyCode: summary.currencyCode),
+                value: formattedTotal(
+                    summary.pendingMinorUnits,
+                    originalAmounts: summary.pendingAmountsByCurrency,
+                    usesConversion: summary.pendingUsesCurrencyConversion
+                ),
                 caption: itemCountCaption(for: summary.waitingCount + summary.readyCount, singular: "pending item", plural: "pending items"),
                 tint: AppTheme.accent
             )
 
             SummaryCardView(
                 title: "SAVED",
-                value: moneyFormatter.format(minorUnits: summary.savedMinorUnits, currencyCode: summary.currencyCode),
+                value: formattedTotal(
+                    summary.savedMinorUnits,
+                    originalAmounts: summary.savedAmountsByCurrency,
+                    usesConversion: summary.savedUsesCurrencyConversion
+                ),
                 caption: itemCountCaption(for: summary.notBoughtCount, singular: "item not bought", plural: "items not bought"),
                 tint: AppTheme.success
             )
         }
+    }
+
+    private var exchangeRateStatusText: String? {
+        guard summary.usesCurrencyConversion else { return nil }
+
+        if summary.hasUnavailableConversion {
+            return "Exchange rates unavailable · showing original currencies"
+        }
+
+        guard let effectiveDate = exchangeRates?.effectiveDate else { return nil }
+        return "Converted to \(summary.currencyCode) · ECB rates \(DateFormatting.date(effectiveDate))"
+    }
+
+    private func formattedTotal(
+        _ minorUnits: Int?,
+        originalAmounts: [String: Int],
+        usesConversion: Bool
+    ) -> String {
+        if let minorUnits {
+            let formatted = moneyFormatter.format(minorUnits: minorUnits, currencyCode: summary.currencyCode)
+            return usesConversion ? "≈ \(formatted)" : formatted
+        }
+
+        let nativeTotals = originalAmounts
+            .sorted { $0.key < $1.key }
+            .map { moneyFormatter.format(minorUnits: $0.value, currencyCode: $0.key) }
+
+        return nativeTotals.isEmpty
+            ? moneyFormatter.format(minorUnits: 0, currencyCode: summary.currencyCode)
+            : nativeTotals.joined(separator: " + ")
     }
 
     private func itemCountCaption(for count: Int, singular: String, plural: String) -> String {

@@ -242,7 +242,7 @@ final class PurchaseItemServiceTests: XCTestCase {
         XCTAssertEqual(summary.savedMinorUnits, 5_000)
     }
 
-    func testSummaryOnlySumsBudgetAmountsForSelectedCurrency() {
+    func testSummaryConvertsBudgetAmountsToMainCurrency() {
         let now = Date(timeIntervalSince1970: 40_000)
         let pendingEUR = PurchaseItem(
             title: "Pending EUR",
@@ -277,16 +277,54 @@ final class PurchaseItemServiceTests: XCTestCase {
             readyAt: now
         )
 
+        let exchangeRates = ExchangeRateTable(
+            ratesPerEuro: ["GBP": Decimal(string: "0.85215")!],
+            effectiveDate: now,
+            fetchedAt: now
+        )
         let summary = PurchaseItemService.summary(
             for: [pendingEUR, pendingGBP, savedEUR, savedGBP],
+            now: now,
+            currencyCode: "GBP",
+            exchangeRates: exchangeRates
+        )
+
+        XCTAssertEqual(summary.notBoughtCount, 2)
+        XCTAssertEqual(summary.pendingMinorUnits, 14_113)
+        XCTAssertEqual(summary.savedMinorUnits, 11_261)
+        XCTAssertEqual(summary.pendingAmountsByCurrency, ["EUR": 6_000, "GBP": 9_000])
+        XCTAssertEqual(summary.savedAmountsByCurrency, ["EUR": 5_000, "GBP": 7_000])
+        XCTAssertEqual(summary.currencyCode, "GBP")
+    }
+
+    func testSummaryReturnsNativeTotalsWhenAConversionRateIsUnavailable() {
+        let now = Date(timeIntervalSince1970: 40_000)
+        let pendingEUR = PurchaseItem(
+            title: "Pending EUR",
+            priceMinorUnits: 6_000,
+            currencyCode: "EUR",
+            status: .waiting,
+            waitOption: .fiveDays,
+            readyAt: now.addingTimeInterval(60)
+        )
+        let pendingGBP = PurchaseItem(
+            title: "Pending GBP",
+            priceMinorUnits: 9_000,
+            currencyCode: "GBP",
+            status: .waiting,
+            waitOption: .fiveDays,
+            readyAt: now.addingTimeInterval(60)
+        )
+
+        let summary = PurchaseItemService.summary(
+            for: [pendingEUR, pendingGBP],
             now: now,
             currencyCode: "GBP"
         )
 
-        XCTAssertEqual(summary.notBoughtCount, 2)
-        XCTAssertEqual(summary.pendingMinorUnits, 9_000)
-        XCTAssertEqual(summary.savedMinorUnits, 7_000)
-        XCTAssertEqual(summary.currencyCode, "GBP")
+        XCTAssertNil(summary.pendingMinorUnits)
+        XCTAssertEqual(summary.pendingAmountsByCurrency, ["EUR": 6_000, "GBP": 9_000])
+        XCTAssertTrue(summary.hasUnavailableConversion)
     }
 
     func testNotBoughtFeedbackIncludesItemAndTotalSavedAmounts() {

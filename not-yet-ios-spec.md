@@ -274,10 +274,11 @@ These are intentionally out of MVP but should be considered when structuring the
 - **Feature - Price input displays currency symbol and currency code.**
 
 - **Currency - Users can calculate savings in the active currency**
-- **Feature - Saved total uses the same currency as the item price or the user’s default currency.**
+- **Feature - Dashboard totals convert item prices into the user’s main currency using cached reference rates.**
+- **Feature - Converted totals are marked as approximate and fall back to native-currency totals when rates are unavailable.**
 
-- **Settings - Users can configure default currency**
-- **Feature - Default currency is used for new items and dashboard totals.**
+- **Settings - Users can configure their main currency**
+- **Feature - Main currency is used by default for new items and as the reporting currency for dashboard totals.**
 
 - **Settings - Users can configure default delay options**
 - **Feature - User can define preferred wait windows such as 24h, 5d, 7d, 14d, and 30d.**

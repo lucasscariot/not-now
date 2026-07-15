@@ -165,25 +165,26 @@ final class PurchaseItemService {
     static func summary(
         for items: [PurchaseItem],
         now: Date = Date(),
-        currencyCode: String = "EUR"
+        currencyCode: String = "EUR",
+        exchangeRates: ExchangeRateTable? = nil
     ) -> PurchaseSummary {
         let waitingCount = items.filter { $0.status == .waiting && $0.readyAt > now }.count
         let readyCount = items.filter { $0.status == .readyForDecision || ($0.status == .waiting && $0.readyAt <= now) }.count
         let boughtCount = items.filter { $0.status == .bought }.count
         let notBoughtItems = items.filter { $0.status == .notBought }
-        let pendingMinorUnits = items.reduce(0) { total, item in
-            guard !item.status.isDecided,
-                  item.currencyCode.uppercased() == currencyCode.uppercased()
-            else {
-                return total
-            }
-
-            return total + (item.priceMinorUnits ?? 0)
-        }
-        let savedMinorUnits = notBoughtItems.reduce(0) { total, item in
-            guard item.currencyCode.uppercased() == currencyCode.uppercased() else { return total }
-            return total + (item.priceMinorUnits ?? 0)
-        }
+        let normalizedCurrencyCode = currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let pendingAmountsByCurrency = amountsByCurrency(for: items.filter { !$0.status.isDecided })
+        let savedAmountsByCurrency = amountsByCurrency(for: notBoughtItems)
+        let pendingMinorUnits = convertedTotal(
+            pendingAmountsByCurrency,
+            to: normalizedCurrencyCode,
+            exchangeRates: exchangeRates
+        )
+        let savedMinorUnits = convertedTotal(
+            savedAmountsByCurrency,
+            to: normalizedCurrencyCode,
+            exchangeRates: exchangeRates
+        )
 
         return PurchaseSummary(
             waitingCount: waitingCount,
@@ -192,8 +193,46 @@ final class PurchaseItemService {
             notBoughtCount: notBoughtItems.count,
             pendingMinorUnits: pendingMinorUnits,
             savedMinorUnits: savedMinorUnits,
-            currencyCode: currencyCode
+            pendingAmountsByCurrency: pendingAmountsByCurrency,
+            savedAmountsByCurrency: savedAmountsByCurrency,
+            currencyCode: normalizedCurrencyCode
         )
+    }
+
+    private static func amountsByCurrency(for items: [PurchaseItem]) -> [String: Int] {
+        items.reduce(into: [:]) { totals, item in
+            guard let priceMinorUnits = item.priceMinorUnits, priceMinorUnits != 0 else { return }
+            let currencyCode = item.currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            totals[currencyCode, default: 0] += priceMinorUnits
+        }
+    }
+
+    private static func convertedTotal(
+        _ amountsByCurrency: [String: Int],
+        to targetCurrencyCode: String,
+        exchangeRates: ExchangeRateTable?
+    ) -> Int? {
+        var convertedMinorUnits: Decimal = 0
+
+        for (sourceCurrencyCode, sourceMinorUnits) in amountsByCurrency {
+            let conversionRate: Decimal
+            if sourceCurrencyCode == targetCurrencyCode {
+                conversionRate = 1
+            } else if let rate = exchangeRates?.conversionRate(
+                from: sourceCurrencyCode,
+                to: targetCurrencyCode
+            ) {
+                conversionRate = rate
+            } else {
+                return nil
+            }
+
+            convertedMinorUnits += Decimal(sourceMinorUnits) * conversionRate
+        }
+
+        var roundedMinorUnits = Decimal()
+        NSDecimalRound(&roundedMinorUnits, &convertedMinorUnits, 0, .plain)
+        return NSDecimalNumber(decimal: roundedMinorUnits).intValue
     }
 
     private func normalizedOptionalText(_ value: String?) -> String? {
