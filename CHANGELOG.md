@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/lucasscariot/not-now/compare/not-yet-v0.8.0...not-yet-v0.8.1) (2026-07-15)
+
+
+### Bug Fixes
+
+* **summary:** convert totals to main currency ([84d274a](https://github.com/lucasscariot/not-now/commit/84d274a0004e8d75d9a96ac87a819f921ee621f2))
+
 ## [0.8.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.7.0...not-yet-v0.8.0) (2026-07-13)
 
 
