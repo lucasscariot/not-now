@@ -1,31 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "base64"
-require "json"
-require "net/http"
-require "openssl"
-require "time"
-require "uri"
+require_relative "app_store_connect"
 
-BASE_URL = "https://api.appstoreconnect.apple.com"
 DEFAULT_METADATA_PATH = "app-store/metadata/en-US.json"
-EDITABLE_VERSION_STATES = %w[
-  PREPARE_FOR_SUBMISSION
-  DEVELOPER_REJECTED
-  REJECTED
-  METADATA_REJECTED
-  INVALID_BINARY
-].freeze
-
-# States of a version that has been on the App Store. Until one exists,
-# App Store Connect refuses whatsNew on the first version.
-RELEASED_VERSION_STATES = %w[
-  READY_FOR_SALE
-  REPLACED_WITH_NEW_VERSION
-  REMOVED_FROM_SALE
-  DEVELOPER_REMOVED_FROM_SALE
-].freeze
 
 FIELD_LIMITS = {
   ["app_info", "name"] => 30,
@@ -37,7 +15,6 @@ FIELD_LIMITS = {
 }.freeze
 
 REQUIRED_FIELDS = [
-  ["locale"],
   ["app_info", "name"],
   ["app_info", "subtitle"],
   ["app_info", "privacy_policy_url"],
@@ -52,85 +29,6 @@ URL_FIELDS = [
   ["app_store_version", "marketing_url"],
   ["app_store_version", "support_url"]
 ].freeze
-
-def required_env(name)
-  value = ENV.fetch(name, "").strip
-  abort "Missing required environment variable: #{name}" if value.empty?
-  value
-end
-
-def truthy_env?(name)
-  %w[1 true yes].include?(ENV.fetch(name, "false").downcase)
-end
-
-def base64url(value)
-  Base64.urlsafe_encode64(value).delete("=")
-end
-
-def jwt_signature(signing_input, private_key)
-  key = OpenSSL::PKey::EC.new(private_key.gsub("\\n", "\n"))
-  der_signature = key.sign(OpenSSL::Digest.new("SHA256"), signing_input)
-  sequence = OpenSSL::ASN1.decode(der_signature)
-
-  r = sequence.value[0].value.to_s(2).rjust(32, "\0")[-32, 32]
-  s = sequence.value[1].value.to_s(2).rjust(32, "\0")[-32, 32]
-
-  r + s
-end
-
-def app_store_token
-  key_id = required_env("APP_STORE_CONNECT_API_KEY_ID")
-  issuer_id = required_env("APP_STORE_CONNECT_API_ISSUER_ID")
-  private_key = required_env("APP_STORE_CONNECT_API_PRIVATE_KEY")
-  now = Time.now.to_i
-
-  header = { alg: "ES256", kid: key_id, typ: "JWT" }
-  payload = { iss: issuer_id, iat: now, exp: now + (20 * 60), aud: "appstoreconnect-v1" }
-  signing_input = "#{base64url(JSON.generate(header))}.#{base64url(JSON.generate(payload))}"
-  signature = jwt_signature(signing_input, private_key)
-
-  "#{signing_input}.#{base64url(signature)}"
-end
-
-def request(method, path, token, payload: nil, fatal: true)
-  uri = URI("#{BASE_URL}#{path}")
-  request_class = {
-    get: Net::HTTP::Get,
-    post: Net::HTTP::Post,
-    patch: Net::HTTP::Patch
-  }.fetch(method)
-  request = request_class.new(uri)
-  request["Accept"] = "application/json"
-  request["Authorization"] = "Bearer #{token}"
-
-  if payload
-    request["Content-Type"] = "application/json"
-    request.body = JSON.generate(payload)
-  end
-
-  response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) do |http|
-    http.request(request)
-  end
-
-  unless response.code.to_i.between?(200, 299)
-    message = "App Store Connect request failed (#{method.upcase} #{path}): #{response.code} #{response.body}"
-    abort message if fatal
-
-    warn message
-    body = response.body.empty? ? {} : JSON.parse(response.body)
-    body.merge("_error_message" => message, "_status" => response.code.to_i)
-  else
-    response.body.empty? ? {} : JSON.parse(response.body)
-  end
-end
-
-def query(params)
-  URI.encode_www_form(params)
-end
-
-def resource_attributes(resource)
-  resource.fetch("attributes", {})
-end
 
 def deep_fetch(hash, keys)
   keys.reduce(hash) do |current, key|
@@ -175,10 +73,6 @@ rescue URI::InvalidURIError
   false
 end
 
-def app_store_error_details(result)
-  result.fetch("errors", []).map { |error| error.fetch("detail", "") }
-end
-
 def blocked_version_creation?(result)
   app_store_error_details(result).any? { |detail| detail.include?("cannot create a new version") }
 end
@@ -189,8 +83,14 @@ def validate_metadata!(metadata)
     abort "Missing required metadata field: #{keys.join(".")}" if value.to_s.strip.empty?
   end
 
-  locale = metadata.fetch("locale")
-  abort "Only English App Store metadata is supported here; expected locale en-US, got #{locale.inspect}." unless locale == "en-US"
+  locales = metadata_locales(metadata)
+  abort "Metadata must list at least one App Store locale in \"locales\"." if locales.empty?
+  locales.each do |locale|
+    next if locale.is_a?(String) && locale.match?(/\Aen-[A-Z]{2}\z/)
+
+    abort "Only English App Store locales are supported here (such as en-GB or en-US); got #{locale.inspect}."
+  end
+  abort "Metadata locales must not repeat: #{locales.inspect}." unless locales.uniq.length == locales.length
 
   FIELD_LIMITS.each do |keys, limit|
     value = deep_fetch(metadata, keys).to_s
@@ -230,30 +130,6 @@ def load_metadata(path)
   metadata
 rescue JSON::ParserError => e
   abort "Invalid metadata JSON in #{path}: #{e.message}"
-end
-
-def find_app(token:, bundle_id:)
-  apps = request(
-    :get,
-    "/v1/apps?#{query("filter[bundleId]" => bundle_id, "fields[apps]" => "name,bundleId,primaryLocale")}",
-    token
-  ).fetch("data", [])
-
-  abort "No App Store Connect app found for bundle ID #{bundle_id}." if apps.empty?
-
-  apps.first
-end
-
-def app_info(token:, app_id:)
-  app_infos = request(
-    :get,
-    "/v1/apps/#{app_id}/appInfos?#{query("fields[appInfos]" => "appStoreState")}",
-    token
-  ).fetch("data", [])
-
-  abort "No appInfo resource found for app #{app_id}." if app_infos.empty?
-
-  app_infos.first
 end
 
 def update_app_info_localization(token:, app_info_id:, locale:, attributes:, dry_run:)
@@ -296,22 +172,6 @@ def update_app_info_localization(token:, app_info_id:, locale:, attributes:, dry
   end
 end
 
-def app_store_versions(token:, app_id:)
-  request(
-    :get,
-    "/v1/apps/#{app_id}/appStoreVersions?#{query("fields[appStoreVersions]" => "appStoreState,platform,versionString,copyright", "limit" => 200)}",
-    token
-  ).fetch("data", []).select { |item| resource_attributes(item).fetch("platform", "IOS") == "IOS" }
-end
-
-def editable_version?(version)
-  EDITABLE_VERSION_STATES.include?(resource_attributes(version).fetch("appStoreState", nil))
-end
-
-def released_before?(versions)
-  versions.any? { |item| RELEASED_VERSION_STATES.include?(resource_attributes(item).fetch("appStoreState", nil)) }
-end
-
 def create_app_store_version(token:, app_id:, version_string:, dry_run:)
   puts "Creating iOS App Store version #{version_string}"
   return { "id" => "dry-run-version", "attributes" => { "versionString" => version_string, "appStoreState" => "PREPARE_FOR_SUBMISSION" } } if dry_run
@@ -349,8 +209,34 @@ def create_app_store_version(token:, app_id:, version_string:, dry_run:)
   result.fetch("data")
 end
 
+def rename_app_store_version(token:, version:, version_string:, dry_run:)
+  version_id = version.fetch("id")
+  previous = resource_attributes(version).fetch("versionString", version_id)
+  puts "Renaming editable App Store version #{previous} (#{version_state(version)}) to #{version_string}"
+  return version.merge("attributes" => resource_attributes(version).merge("versionString" => version_string)) if dry_run
+
+  request(
+    :patch,
+    "/v1/appStoreVersions/#{version_id}",
+    token,
+    payload: {
+      data: {
+        type: "appStoreVersions",
+        id: version_id,
+        attributes: { versionString: version_string }
+      }
+    }
+  ).fetch("data")
+end
+
+# Finds the App Store version to edit. When version_string has no version yet,
+# it renames the editable version (Apple allows only one) if
+# RENAME_EDITABLE_VERSION is set, or creates a new one. Returns nil when the
+# version is already submitted or live, or cannot be created and
+# REQUIRE_APP_STORE_VERSION is not set.
 def resolve_app_store_version(token:, app_id:, version_string:, create_version:, dry_run:)
   versions = app_store_versions(token: token, app_id: app_id)
+  require_version = truthy_env?("REQUIRE_APP_STORE_VERSION")
 
   if version_string.empty?
     version = versions.find { |item| editable_version?(item) }
@@ -361,15 +247,31 @@ def resolve_app_store_version(token:, app_id:, version_string:, create_version:,
 
   version = versions.find { |item| resource_attributes(item).fetch("versionString", nil) == version_string }
   if version
-    state = resource_attributes(version).fetch("appStoreState", "UNKNOWN")
-    abort "App Store version #{version_string} is not editable; current state is #{state}." unless editable_version?(version)
+    return version if editable_version?(version)
 
-    return version
+    warn "App Store version #{version_string} is #{version_state(version)}, so it can no longer be edited; skipping version metadata."
+    return nil
   end
 
   abort "No iOS App Store version #{version_string} found. Set CREATE_APP_STORE_VERSION=true to create it." unless create_version
 
-  create_app_store_version(token: token, app_id: app_id, version_string: version_string, dry_run: dry_run)
+  editable = versions.find { |item| editable_version?(item) }
+  if editable && truthy_env?("RENAME_EDITABLE_VERSION")
+    return rename_app_store_version(token: token, version: editable, version_string: version_string, dry_run: dry_run)
+  end
+
+  created = create_app_store_version(token: token, app_id: app_id, version_string: version_string, dry_run: dry_run)
+  return created if created
+
+  blocking = versions.reject { |item| editable_version?(item) || RELEASED_VERSION_STATES.include?(version_state(item)) }
+                     .map { |item| "#{resource_attributes(item)["versionString"]} (#{version_state(item)})" }
+  message = "App Store Connect would not create version #{version_string}. " \
+            "Another version is still in flight: #{blocking.empty? ? "unknown" : blocking.join(", ")}. " \
+            "Wait until it is approved or rejected, then run the release workflow again by hand with upload_build=false."
+  abort message if require_version
+
+  warn message
+  nil
 end
 
 def update_app_store_version(token:, version:, attributes:, dry_run:)
@@ -459,20 +361,10 @@ version_string = ENV.fetch("APP_STORE_METADATA_VERSION", ENV.fetch("MARKETING_VE
 token = app_store_token
 app = find_app(token: token, bundle_id: bundle_id)
 app_id = app.fetch("id")
-locale = metadata.fetch("locale")
-info = app_info(token: token, app_id: app_id)
-info_id = info.fetch("id")
+locales = metadata_locales(metadata)
 version_metadata = metadata.fetch("app_store_version", {})
 
-puts "Syncing App Store metadata for #{bundle_id} (app #{app_id}, locale #{locale}, version #{version_string.empty? ? "editable" : version_string}, dry_run=#{dry_run})"
-update_app_info_localization(
-  token: token,
-  app_info_id: info_id,
-  locale: locale,
-  attributes: camelized_app_info_attributes(metadata.fetch("app_info")),
-  dry_run: dry_run
-)
-
+puts "Syncing App Store metadata for #{bundle_id} (app #{app_id}, locales #{locales.join(", ")}, version #{version_string.empty? ? "editable" : version_string}, dry_run=#{dry_run})"
 version = resolve_app_store_version(
   token: token,
   app_id: app_id,
@@ -480,6 +372,25 @@ version = resolve_app_store_version(
   create_version: create_version,
   dry_run: dry_run
 )
+# Resolve the version first: creating it also creates the appInfo that the
+# next version's name and subtitle live on.
+info = app_info(token: token, app_id: app_id)
+info_id = info.fetch("id")
+info_state = resource_attributes(info)["state"] || resource_attributes(info)["appStoreState"]
+if EDITABLE_APP_INFO_STATES.include?(info_state)
+  locales.each do |locale|
+    update_app_info_localization(
+      token: token,
+      app_info_id: info_id,
+      locale: locale,
+      attributes: camelized_app_info_attributes(metadata.fetch("app_info")),
+      dry_run: dry_run
+    )
+  end
+else
+  warn "App info is #{info_state}, so name, subtitle and privacy URLs can not change now; skipping them."
+end
+
 update_app_store_version(
   token: token,
   version: version,
@@ -491,11 +402,13 @@ if localization_attributes.key?(:whatsNew) && !released_before?(app_store_versio
   puts "Skipping whatsNew: the app has no released version yet."
   localization_attributes.delete(:whatsNew)
 end
-update_version_localization(
-  token: token,
-  version: version,
-  locale: locale,
-  attributes: localization_attributes,
-  dry_run: dry_run
-)
+locales.each do |locale|
+  update_version_localization(
+    token: token,
+    version: version,
+    locale: locale,
+    attributes: localization_attributes,
+    dry_run: dry_run
+  )
+end
 puts "App Store metadata sync complete."
