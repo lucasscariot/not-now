@@ -90,6 +90,16 @@ struct NewPurchaseView: View {
             .onAppear {
                 itemCurrencyCode = defaultCurrencyCode
                 selectedWaitOption = defaultWaitOption()
+                #if DEBUG
+                if ScreenshotDemo.opensNewPurchase {
+                    productLink = "https://example.com/sneakers"
+                    title = "Limited edition sneakers"
+                    priceInput = "180"
+                    selectedWaitOption = .sevenDays
+                    selectedMotivationTags = [.fomo, .excited]
+                    return
+                }
+                #endif
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     isTitleFocused = true
                 }

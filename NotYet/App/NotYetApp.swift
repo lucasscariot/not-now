@@ -15,6 +15,12 @@ struct NotYetApp: App {
                 appropriateFor: nil,
                 create: true
             )
+            #if DEBUG
+            if ScreenshotDemo.isEnabled {
+                modelContainer = try ScreenshotDemo.makeContainer()
+                return
+            }
+            #endif
             modelContainer = try ModelContainer(for: PurchaseItem.self)
         } catch {
             fatalError("Failed to create SwiftData model container: \(error)")
@@ -79,6 +85,9 @@ private struct RootView: View {
             Text(notificationWarning ?? "")
         }
         .onAppear(perform: updateReadiness)
+        #if DEBUG
+        .onAppear(perform: applyScreenshotDemoLaunchState)
+        #endif
         .onChange(of: router.selectedTab) { _, _ in
             updateReadiness()
         }
@@ -87,6 +96,20 @@ private struct RootView: View {
     private func showNewPurchase() {
         isShowingNewPurchase = true
     }
+
+    #if DEBUG
+    private func applyScreenshotDemoLaunchState() {
+        guard ScreenshotDemo.isEnabled else { return }
+        if ScreenshotDemo.opensDetail {
+            router.openAllItems(itemID: ScreenshotDemo.headphonesID)
+        } else if ScreenshotDemo.opensAllItems {
+            router.selectedTab = .allItems
+        }
+        if ScreenshotDemo.opensNewPurchase {
+            isShowingNewPurchase = true
+        }
+    }
+    #endif
 
     private func updateReadiness() {
         do {
