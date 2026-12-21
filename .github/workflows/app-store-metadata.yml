@@ -10,6 +10,8 @@ on:
       - "scripts/update_app_store_metadata.rb"
       - "scripts/app_store_connect.rb"
       - "scripts/app_store_release.rb"
+      - "scripts/release_notes.rb"
+      - "scripts/release_notes_test.rb"
       - ".github/workflows/app-store-metadata.yml"
   workflow_dispatch:
     inputs:
@@ -57,6 +59,7 @@ jobs:
 
           VALIDATE_ONLY=true ruby scripts/update_app_store_metadata.rb
           VALIDATE_ONLY=true ruby scripts/app_store_release.rb
+          ruby scripts/release_notes_test.rb
 
       - name: Resolve metadata version
         id: version

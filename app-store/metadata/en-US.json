@@ -1,5 +1,8 @@
 {
-  "locales": ["en-GB", "en-US"],
+  "locales": [
+    "en-GB",
+    "en-US"
+  ],
   "app_info": {
     "name": "Not Now: Stop Impulse Buying",
     "subtitle": "Pause before you buy",
@@ -11,7 +14,6 @@
     "keywords": "shopping,cooldown,wishlist,spending,saving,budget,cart,purchase,delay,mindful,urge,fomo,open source",
     "support_url": "https://github.com/lucasscariot/not-now/issues",
     "marketing_url": "https://github.com/lucasscariot/not-now",
-    "whats_new": "This version refines the summary screen, adds a pending budget total, and simplifies settings so the app stays quiet and focused.",
     "copyright": "2026 Lucas Scariot"
   }
 }

@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require_relative "app_store_connect"
+require_relative "release_notes"
 
 DEFAULT_METADATA_PATH = "app-store/metadata/en-US.json"
 
@@ -398,9 +399,16 @@ update_app_store_version(
   dry_run: dry_run
 )
 localization_attributes = camelized_version_localization_attributes(version_metadata)
+if version && !localization_attributes.key?(:whatsNew)
+  # Generated from CHANGELOG.md unless app-store/release-notes/<version>.txt exists.
+  notes_version = version_string.empty? ? resource_attributes(version).fetch("versionString", "") : version_string
+  localization_attributes[:whatsNew] = ReleaseNotes.for_version(notes_version) unless notes_version.empty?
+end
 if localization_attributes.key?(:whatsNew) && !released_before?(app_store_versions(token: token, app_id: app_id))
   puts "Skipping whatsNew: the app has no released version yet."
   localization_attributes.delete(:whatsNew)
+elsif localization_attributes.key?(:whatsNew)
+  puts "What's New:\n#{localization_attributes[:whatsNew]}"
 end
 locales.each do |locale|
   update_version_localization(
