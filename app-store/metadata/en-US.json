@@ -1,5 +1,5 @@
 {
-  "locale": "en-US",
+  "locales": ["en-GB", "en-US"],
   "app_info": {
     "name": "Not Now: Stop Impulse Buying",
     "subtitle": "Pause before you buy",

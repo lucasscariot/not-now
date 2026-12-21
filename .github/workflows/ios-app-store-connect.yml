@@ -1,92 +1,139 @@
+# Ships a release to the App Store.
+#
+# Merging the Release Please pull request publishes a GitHub release, which
+# starts this workflow (Release Please uses RELEASE_PLEASE_TOKEN, so its
+# release events do trigger workflows). It then:
+#
+#   build:   select the newest Xcode, run the tests, archive and upload the build
+#   release: sync the listing text, wait for Apple to process the build, attach
+#            it, sync screenshots, check everything App Review needs and submit
+#
+# Every step can run again. Run it by hand with upload_build=false to resume a
+# release whose build is already uploaded, for example after a timeout or after
+# fixing something the preflight check reported.
+#
 # Required repository secrets:
 # - APP_STORE_CONNECT_API_KEY_ID
 # - APP_STORE_CONNECT_API_ISSUER_ID
 # - APP_STORE_CONNECT_API_PRIVATE_KEY, as the raw .p8 private key contents
 # - APPLE_TEAM_ID
-name: iOS App Store Connect
+# Optional repository variable:
+# - XCODE_VERSION, such as 26.6, to pin Xcode instead of using the newest one
+name: App Store Release
 
 on:
-  workflow_call:
-    inputs:
-      marketing_version:
-        description: "Marketing version to upload. Leave blank to use Config/Version.xcconfig."
-        required: false
-        type: string
-        default: ""
-      internal_testing_only:
-        description: "Limit the uploaded build to internal TestFlight testing."
-        required: false
-        type: boolean
-        default: false
-  workflow_dispatch:
-    inputs:
-      marketing_version:
-        description: "Marketing version to upload. Leave blank to use Config/Version.xcconfig."
-        required: false
-        type: string
-      internal_testing_only:
-        description: "Limit the uploaded build to internal TestFlight testing."
-        required: true
-        default: true
-        type: boolean
   release:
     types:
       - published
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "Marketing version, such as 0.8.2. Leave blank to use Config/Version.xcconfig."
+        required: false
+        type: string
+      upload_build:
+        description: "Build and upload a new binary. Turn off to reuse a build already uploaded for this version."
+        required: true
+        default: true
+        type: boolean
+      build_number:
+        description: "With upload_build off: the build to attach, such as 23.1. Blank attaches the newest valid build."
+        required: false
+        type: string
+      submit_for_review:
+        description: "Submit the version for App Review once everything is in place."
+        required: true
+        default: false
+        type: boolean
+      internal_testing_only:
+        description: "TestFlight internal testing only. Such builds cannot go to the App Store, so the App Store steps are skipped."
+        required: true
+        default: false
+        type: boolean
+      dry_run:
+        description: "Upload nothing and change nothing in App Store Connect; print what would happen."
+        required: true
+        default: false
+        type: boolean
+      xcode_version:
+        description: "Xcode to build with, such as 26.6 or /Applications/Xcode_26.6.app. Blank uses the newest installed release."
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      marketing_version:
+        required: false
+        type: string
+        default: ""
+      upload_build:
+        required: false
+        type: boolean
+        default: true
+      build_number:
+        required: false
+        type: string
+        default: ""
+      submit_for_review:
+        required: false
+        type: boolean
+        default: false
+      internal_testing_only:
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        required: false
+        type: boolean
+        default: false
+      xcode_version:
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+# One release at a time, so two runs never race on the same App Store version.
 concurrency:
-  group: ios-app-store-connect-${{ github.ref }}
+  group: app-store-release
   cancel-in-progress: false
 
 jobs:
-  upload:
-    name: Build and upload iOS app
-    runs-on: macos-26
-    timeout-minutes: 60
+  prepare:
+    name: Resolve release settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      marketing_version: ${{ steps.settings.outputs.marketing_version }}
+      build_number: ${{ steps.settings.outputs.build_number }}
+      upload_build: ${{ steps.settings.outputs.upload_build }}
+      submit_for_review: ${{ steps.settings.outputs.submit_for_review }}
+      app_store: ${{ steps.settings.outputs.app_store }}
+      dry_run: ${{ steps.settings.outputs.dry_run }}
 
     env:
-      PROJECT: NotYet.xcodeproj
-      SCHEME: NotYet
-      BUNDLE_ID: fr.scariot.NotYet
-      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-      APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
-      APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      MANUAL_MARKETING_VERSION: ${{ inputs.marketing_version || '' }}
       RELEASE_TAG: ${{ github.event.release.tag_name || '' }}
-      INTERNAL_TESTING_ONLY: ${{ inputs.internal_testing_only || false }}
+      MANUAL_MARKETING_VERSION: ${{ inputs.marketing_version || '' }}
+      MANUAL_BUILD_NUMBER: ${{ inputs.build_number || '' }}
+      # A published release always builds, uploads and submits.
+      UPLOAD_BUILD: ${{ github.event_name == 'release' || inputs.upload_build }}
+      SUBMIT_FOR_REVIEW: ${{ github.event_name == 'release' || inputs.submit_for_review }}
+      INTERNAL_TESTING_ONLY: ${{ github.event_name != 'release' && inputs.internal_testing_only }}
+      DRY_RUN: ${{ github.event_name != 'release' && inputs.dry_run }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Print Xcode version
+      - name: Validate App Store metadata and screenshots
         run: |
           set -euo pipefail
 
-          xcodebuild -version
-          xcodebuild -showsdks | grep -E "iphone(os|simulator)26"
+          VALIDATE_ONLY=true ruby scripts/update_app_store_metadata.rb
+          VALIDATE_ONLY=true ruby scripts/app_store_release.rb
 
-      - name: Validate Apple credentials
-        run: |
-          set -euo pipefail
-
-          missing=()
-          for name in APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_API_ISSUER_ID APP_STORE_CONNECT_API_PRIVATE_KEY APPLE_TEAM_ID; do
-            if [ -z "${!name:-}" ]; then
-              missing+=("$name")
-            fi
-          done
-
-          if [ "${#missing[@]}" -gt 0 ]; then
-            printf 'Missing required GitHub secret(s): %s\n' "${missing[*]}" >&2
-            exit 1
-          fi
-
-      - name: Resolve version numbers
-        id: versions
+      - name: Resolve settings
+        id: settings
         run: |
           set -euo pipefail
 
@@ -108,15 +155,128 @@ jobs:
             exit 1
           fi
 
-          build_number="${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          upload_build="$UPLOAD_BUILD"
+          if [ "$DRY_RUN" = "true" ]; then
+            upload_build=false
+          fi
+
+          if [ "$upload_build" = "true" ]; then
+            build_number="${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          else
+            build_number="$MANUAL_BUILD_NUMBER"
+          fi
+
+          if [ "$INTERNAL_TESTING_ONLY" = "true" ]; then
+            app_store=false
+          else
+            app_store=true
+          fi
 
           {
             echo "marketing_version=$marketing_version"
             echo "build_number=$build_number"
+            echo "upload_build=$upload_build"
+            echo "submit_for_review=$SUBMIT_FOR_REVIEW"
+            echo "app_store=$app_store"
+            echo "dry_run=$DRY_RUN"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Resolved MARKETING_VERSION=$marketing_version"
-          echo "Resolved CURRENT_PROJECT_VERSION=$build_number"
+          {
+            echo "### App Store release"
+            echo ""
+            echo "| Setting | Value |"
+            echo "| --- | --- |"
+            echo "| Marketing version | $marketing_version |"
+            echo "| Build | ${build_number:-newest valid build} |"
+            echo "| Upload a new build | $upload_build |"
+            echo "| App Store steps | $app_store |"
+            echo "| Submit for review | $SUBMIT_FOR_REVIEW |"
+            echo "| Dry run | $DRY_RUN |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build and upload iOS app
+    needs: prepare
+    if: needs.prepare.outputs.upload_build == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    env:
+      PROJECT: NotYet.xcodeproj
+      SCHEME: NotYet
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+      APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      MARKETING_VERSION: ${{ needs.prepare.outputs.marketing_version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+      INTERNAL_TESTING_ONLY: ${{ needs.prepare.outputs.app_store != 'true' }}
+      XCODE_VERSION: ${{ inputs.xcode_version || vars.XCODE_VERSION || '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # App Store Connect requires the iOS 27 SDK (Xcode 27) for uploads from
+      # April 2027 (ITMS-90725), so build with the newest installed Xcode rather
+      # than the image default.
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+
+          if [ -n "${XCODE_VERSION:-}" ]; then
+            case "$XCODE_VERSION" in
+              /*) xcode_path="$XCODE_VERSION" ;;
+              *) xcode_path="/Applications/Xcode_${XCODE_VERSION}.app" ;;
+            esac
+          else
+            # Release builds only: names like Xcode_26.6.app, not betas or release candidates.
+            xcode_path="$(python3 - <<'PY'
+          import glob
+          import re
+
+          found = []
+          for path in glob.glob("/Applications/Xcode_*.app"):
+              match = re.fullmatch(r"/Applications/Xcode_(\d+(?:\.\d+)*)\.app", path)
+              if match:
+                  found.append((tuple(int(part) for part in match.group(1).split(".")), path))
+
+          print(max(found)[1] if found else "")
+          PY
+          )"
+          fi
+
+          if [ -z "$xcode_path" ] || [ ! -d "$xcode_path" ]; then
+            echo "Xcode not found: ${xcode_path:-no release Xcode_*.app installed}. Installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+
+          sudo xcode-select -s "$xcode_path"
+          xcode_version="$(xcodebuild -version | head -n 1)"
+          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "Using $xcode_version at $xcode_path with the iOS $sdk_version SDK"
+          echo "Built with $xcode_version ($xcode_path), iOS SDK $sdk_version" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${sdk_version%%.*}" -lt 27 ]; then
+            echo "::warning::Built with the iOS $sdk_version SDK. From April 2027 App Store Connect only accepts builds made with the iOS 27 SDK (Xcode 27) or later."
+          fi
+
+      - name: Validate Apple credentials
+        run: |
+          set -euo pipefail
+
+          missing=()
+          for name in APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_API_ISSUER_ID APP_STORE_CONNECT_API_PRIVATE_KEY APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing required GitHub secret(s): %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
 
       - name: Select iPhone simulator
         id: simulator
@@ -172,13 +332,6 @@ jobs:
 
           echo "path=$key_path" >> "$GITHUB_OUTPUT"
 
-      - name: Sync App Store metadata
-        env:
-          APP_STORE_METADATA_PATH: app-store/metadata/en-US.json
-          APP_STORE_METADATA_VERSION: ${{ steps.versions.outputs.marketing_version }}
-          CREATE_APP_STORE_VERSION: "true"
-        run: ruby scripts/update_app_store_metadata.rb
-
       - name: Write export options
         run: |
           set -euo pipefail
@@ -233,8 +386,8 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
             CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION="${{ steps.versions.outputs.marketing_version }}" \
-            CURRENT_PROJECT_VERSION="${{ steps.versions.outputs.build_number }}"
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
 
       - name: Upload to App Store Connect
         run: |
@@ -249,6 +402,8 @@ jobs:
             -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
             -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID"
 
+          echo "Uploaded $MARKETING_VERSION ($BUILD_NUMBER). Apple usually takes 5 to 15 minutes to process it." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload test result bundle
         if: failure()
         uses: actions/upload-artifact@v4
@@ -256,3 +411,48 @@ jobs:
           name: NotYetTests.xcresult
           path: ${{ runner.temp }}/NotYetTests.xcresult
           if-no-files-found: ignore
+
+  # Runs on a Linux runner so the wait for Apple's processing does not hold a Mac.
+  release:
+    name: Prepare and submit App Store version
+    needs:
+      - prepare
+      - build
+    if: >-
+      !cancelled() &&
+      needs.prepare.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      APP_BUNDLE_ID: fr.scariot.NotYet
+      APP_STORE_METADATA_PATH: app-store/metadata/en-US.json
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+      APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+      APP_STORE: ${{ needs.prepare.outputs.app_store }}
+      DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync App Store metadata
+        env:
+          APP_STORE_METADATA_VERSION: ${{ needs.prepare.outputs.marketing_version }}
+          CREATE_APP_STORE_VERSION: "true"
+          # For App Store releases, take over the version being prepared (Apple
+          # allows only one) and fail when the version can not exist yet.
+          RENAME_EDITABLE_VERSION: ${{ needs.prepare.outputs.app_store }}
+          REQUIRE_APP_STORE_VERSION: ${{ needs.prepare.outputs.app_store }}
+        run: ruby scripts/update_app_store_metadata.rb
+
+      - name: Attach build, sync screenshots and submit
+        if: env.APP_STORE == 'true'
+        env:
+          APP_STORE_VERSION: ${{ needs.prepare.outputs.marketing_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          SUBMIT_FOR_REVIEW: ${{ needs.prepare.outputs.submit_for_review }}
+          BUILD_WAIT_MINUTES: "75"
+        run: ruby scripts/app_store_release.rb
