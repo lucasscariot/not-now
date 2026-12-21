@@ -18,6 +18,15 @@ EDITABLE_VERSION_STATES = %w[
   INVALID_BINARY
 ].freeze
 
+# States of a version that has been on the App Store. Until one exists,
+# App Store Connect refuses whatsNew on the first version.
+RELEASED_VERSION_STATES = %w[
+  READY_FOR_SALE
+  REPLACED_WITH_NEW_VERSION
+  REMOVED_FROM_SALE
+  DEVELOPER_REMOVED_FROM_SALE
+].freeze
+
 FIELD_LIMITS = {
   ["app_info", "name"] => 30,
   ["app_info", "subtitle"] => 30,
@@ -299,6 +308,10 @@ def editable_version?(version)
   EDITABLE_VERSION_STATES.include?(resource_attributes(version).fetch("appStoreState", nil))
 end
 
+def released_before?(versions)
+  versions.any? { |item| RELEASED_VERSION_STATES.include?(resource_attributes(item).fetch("appStoreState", nil)) }
+end
+
 def create_app_store_version(token:, app_id:, version_string:, dry_run:)
   puts "Creating iOS App Store version #{version_string}"
   return { "id" => "dry-run-version", "attributes" => { "versionString" => version_string, "appStoreState" => "PREPARE_FOR_SUBMISSION" } } if dry_run
@@ -473,11 +486,16 @@ update_app_store_version(
   attributes: camelized_version_attributes(version_metadata),
   dry_run: dry_run
 )
+localization_attributes = camelized_version_localization_attributes(version_metadata)
+if localization_attributes.key?(:whatsNew) && !released_before?(app_store_versions(token: token, app_id: app_id))
+  puts "Skipping whatsNew: the app has no released version yet."
+  localization_attributes.delete(:whatsNew)
+end
 update_version_localization(
   token: token,
   version: version,
   locale: locale,
-  attributes: camelized_version_localization_attributes(version_metadata),
+  attributes: localization_attributes,
   dry_run: dry_run
 )
 puts "App Store metadata sync complete."
