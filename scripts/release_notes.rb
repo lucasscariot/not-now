@@ -16,20 +16,38 @@ module ReleaseNotes
   FALLBACK_NOTES = "Bug fixes and small improvements."
   MAX_LENGTH = 4_000
 
+  class Error < StandardError; end
+
   module_function
 
   def for_version(version, changelog_path: "CHANGELOG.md", notes_dir: "app-store/release-notes")
     override = File.join(notes_dir, "#{version}.txt")
-    return File.read(override).strip if File.exist?(override)
+    return read_override(override) if File.exist?(override)
 
     entries = File.exist?(changelog_path) ? entries_for(File.read(changelog_path), version) : []
     text = entries.empty? ? FALLBACK_NOTES : entries.map { |entry| "- #{entry}" }.join("\n")
     text.length > MAX_LENGTH ? "#{text[0, MAX_LENGTH - 3]}..." : text
   end
 
+  # Checks every hand-written override so a bad one fails validation, not the release.
+  def validate_overrides!(notes_dir = "app-store/release-notes")
+    Dir.glob(File.join(notes_dir, "*.txt")).sort.each { |path| read_override(path) }
+  end
+
+  def read_override(path)
+    text = File.read(path, encoding: "UTF-8").strip
+    raise Error, "#{path} is empty." if text.empty?
+    if text.length > MAX_LENGTH
+      raise Error, "#{path} is #{text.length} characters; App Store limit is #{MAX_LENGTH}."
+    end
+
+    text
+  end
+
   # User-facing sentences for one version's changelog section.
   def entries_for(changelog, version)
-    section = changelog[/^## \[?#{Regexp.escape(version)}\]?[^\n]*\n(.*?)(?=^## |\z)/m, 1]
+    # The boundary after the version keeps 0.8.1 from matching a 0.8.10 heading.
+    section = changelog[/^## \[?#{Regexp.escape(version)}(?:\]|[ \t]|$)[^\n]*\n(.*?)(?=^## |\z)/m, 1]
     return [] unless section
 
     entries = []

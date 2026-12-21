@@ -72,6 +72,46 @@ class ReleaseNotesTest < Minitest::Test
     end
   end
 
+  def test_does_not_match_a_longer_version_with_the_same_prefix
+    changelog = <<~MD
+      ## [0.8.10](https://github.com/x/y/compare/a...b) (2026-12-21)
+
+      ### Features
+
+      * newer feature ([ccccccc](https://github.com/x/y/commit/ccccccc))
+
+      ## 0.8.1 (2026-12-01)
+
+      ### Features
+
+      * older feature ([ddddddd](https://github.com/x/y/commit/ddddddd))
+    MD
+    assert_equal ["Older feature."], ReleaseNotes.entries_for(changelog, "0.8.1")
+    assert_equal ["Newer feature."], ReleaseNotes.entries_for(changelog, "0.8.10")
+  end
+
+  def test_rejects_hand_written_notes_over_the_limit
+    too_long = "a" * (ReleaseNotes::MAX_LENGTH + 1)
+    with_files(changelog: CHANGELOG, override: ["0.8.0", too_long]) do |changelog, notes|
+      assert_raises(ReleaseNotes::Error) do
+        ReleaseNotes.for_version("0.8.0", changelog_path: changelog, notes_dir: notes)
+      end
+      assert_raises(ReleaseNotes::Error) { ReleaseNotes.validate_overrides!(notes) }
+    end
+  end
+
+  def test_rejects_empty_hand_written_notes
+    with_files(changelog: CHANGELOG, override: ["0.8.0", "  \n"]) do |_changelog, notes|
+      assert_raises(ReleaseNotes::Error) { ReleaseNotes.validate_overrides!(notes) }
+    end
+  end
+
+  def test_accepts_valid_hand_written_notes
+    with_files(changelog: CHANGELOG, override: ["0.8.0", "Faster product autofill.\n"]) do |_changelog, notes|
+      ReleaseNotes.validate_overrides!(notes)
+    end
+  end
+
   private
 
   def with_files(changelog:, override: nil)

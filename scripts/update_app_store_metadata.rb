@@ -349,6 +349,11 @@ end
 metadata_path = ENV.fetch("APP_STORE_METADATA_PATH", DEFAULT_METADATA_PATH)
 metadata = load_metadata(metadata_path)
 puts "Validated App Store metadata at #{metadata_path}"
+begin
+  ReleaseNotes.validate_overrides!
+rescue ReleaseNotes::Error => e
+  abort "Invalid release notes: #{e.message}"
+end
 
 if truthy_env?("VALIDATE_ONLY")
   puts "Validation only; no App Store Connect changes made."
