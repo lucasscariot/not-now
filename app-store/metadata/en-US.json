@@ -6,9 +6,9 @@
     "privacy_policy_url": "https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md"
   },
   "app_store_version": {
-    "description": "Not Now helps you pause impulse purchases before they become spending. Add the thing you want, enter an optional price, choose a cooldown window, and come back later when the urge has passed.\n\nThe app keeps the flow simple:\n- Save a purchase idea in seconds\n- Let it cool down for a day, a week, or longer\n- Get a local reminder when it is ready\n- Decide whether to buy or skip it\n- See how much money you avoided spending\n\nNot Now is built for privacy. There is no account, no ads, no remote analytics, and no backend. Your purchase log stays on your device.",
+    "description": "Not Now helps you pause impulse purchases before they become spending. Add the thing you want, enter an optional price, choose a cooldown window, and come back later when the urge has passed.\n\nThe app keeps the flow simple:\n- Save a purchase idea in seconds\n- Let it cool down for a day, a week, or longer\n- Get a local reminder when it is ready\n- Decide whether to buy or skip it\n- See how much money you avoided spending\n\nNot Now is built for privacy. There is no account, no ads, no remote analytics, and no backend. Your purchase log stays on your device.\n\nNot Now is open source. Read the code, report a bug or suggest a feature on GitHub: github.com/lucasscariot/not-now",
     "promotional_text": "Pause impulse buys before they become spending. Save what you want, wait out the urge, and decide later with a clearer head.",
-    "keywords": "shopping,cooldown,wishlist,spending,saving,budget,cart,purchase,delay,mindful,urge,fomo",
+    "keywords": "shopping,cooldown,wishlist,spending,saving,budget,cart,purchase,delay,mindful,urge,fomo,open source",
     "support_url": "https://github.com/lucasscariot/not-now/issues",
     "marketing_url": "https://github.com/lucasscariot/not-now",
     "whats_new": "This version refines the summary screen, adds a pending budget total, and simplifies settings so the app stays quiet and focused.",
