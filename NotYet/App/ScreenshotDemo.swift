@@ -28,10 +28,18 @@ enum ScreenshotDemo {
         }
         try context.save()
 
-        let defaults = UserDefaults.standard
-        defaults.set(true, forKey: AppPreferences.hasCompletedFirstCaptureKey)
-        defaults.set("EUR", forKey: AppPreferences.defaultCurrencyCodeKey)
+        applyDemoPreferences(to: .standard)
         return container
+    }
+
+    /// Overrides demo preferences in the volatile argument domain so they win
+    /// over saved values without ever being written to the persistent store.
+    static func applyDemoPreferences(to defaults: UserDefaults) {
+        let domainName = UserDefaults.argumentDomain
+        var overrides = defaults.volatileDomain(forName: domainName)
+        overrides[AppPreferences.hasCompletedFirstCaptureKey] = true
+        overrides[AppPreferences.defaultCurrencyCodeKey] = "EUR"
+        defaults.setVolatileDomain(overrides, forName: domainName)
     }
 
     static func sampleItems(now: Date) -> [PurchaseItem] {

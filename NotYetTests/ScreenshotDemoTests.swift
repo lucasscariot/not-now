@@ -25,4 +25,25 @@ final class ScreenshotDemoTests: XCTestCase {
             XCTAssertEqual(item.createdAt, item.readyAt.addingTimeInterval(-item.waitOption.timeInterval))
         }
     }
+
+    func testDemoPreferencesOverrideWithoutPersisting() throws {
+        let suiteName = "ScreenshotDemoTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        let argumentDomain = UserDefaults.argumentDomain
+        let originalArguments = defaults.volatileDomain(forName: argumentDomain)
+        defer {
+            defaults.setVolatileDomain(originalArguments, forName: argumentDomain)
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+        defaults.set("USD", forKey: AppPreferences.defaultCurrencyCodeKey)
+        defaults.set(false, forKey: AppPreferences.hasCompletedFirstCaptureKey)
+
+        ScreenshotDemo.applyDemoPreferences(to: defaults)
+
+        XCTAssertEqual(defaults.string(forKey: AppPreferences.defaultCurrencyCodeKey), "EUR")
+        XCTAssertTrue(defaults.bool(forKey: AppPreferences.hasCompletedFirstCaptureKey))
+        let persisted = defaults.persistentDomain(forName: suiteName) ?? [:]
+        XCTAssertEqual(persisted[AppPreferences.defaultCurrencyCodeKey] as? String, "USD")
+        XCTAssertEqual(persisted[AppPreferences.hasCompletedFirstCaptureKey] as? Bool, false)
+    }
 }
