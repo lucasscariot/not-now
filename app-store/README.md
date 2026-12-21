@@ -24,12 +24,13 @@ Required repository secrets are the same App Store Connect secrets used by the i
 
 ## Screenshots
 
-`screenshots/iphone-6.9/` holds the five App Store screenshots (1320 x 2868 PNG, no transparency). Apple scales the 6.9-inch set down for smaller iPhones, so it covers the required iPhone slot.
+`screenshots/iphone-6.9/` holds the five iPhone screenshots (1320 x 2868 PNG, no transparency) and `screenshots/ipad-13/` the five iPad screenshots (2064 x 2752). Apple scales each set down to smaller devices, so these two cover both required slots.
 
 The framed versions are designed on the "Not Now App Store screenshots" Design canvas. The raw app screens come from a Debug build in demo mode:
 
 ```sh
 scripts/capture_screenshots.sh "iPhone 18 Pro Max" build/screenshots
+scripts/capture_screenshots.sh "iPad Pro 13-inch (M5)" build/screenshots-ipad
 ```
 
 Demo mode is Debug-only. Launch with `-NotYetDemo YES` to use an in-memory store seeded with sample purchases (see `NotYet/App/ScreenshotDemo.swift`). Add `-NotYetDemoTab allItems`, `-NotYetDemoDetail YES` or `-NotYetDemoNewPurchase YES` to open those screens. Real user data is never touched.
