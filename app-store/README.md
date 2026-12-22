@@ -38,7 +38,11 @@ Run `App Store Release` from the Actions tab. Each step checks what is already i
 - `metadata/en-US.json` holds the English listing. Every locale in its `locales` list (`en-GB`, the app's primary language, and `en-US`) receives the same text and screenshots.
 - Keep text ASCII and English-only.
 - The sync script validates App Store length limits before calling App Store Connect.
-- `whats_new` is only sent once a version of the app has been released; App Store Connect refuses it on the first version. It is not generated from the changelog, so update it before each release.
+- What's New is generated for each version by `scripts/release_notes.rb` and is only sent once a version of the app has been released (App Store Connect refuses it on the first version):
+  - If `app-store/release-notes/<version>.txt` exists, its text is used as written. Add one in the release-please PR when you want hand-written notes.
+  - Otherwise the version's `CHANGELOG.md` section is used: Features, Bug Fixes and Performance entries become one sentence each. Entries scoped `app-store`, `ci`, `build`, `deps`, `release`, `docs`, `test` or `chore` are left out, so give internal commits one of those scopes.
+  - A release with no user-facing entry says "Bug fixes and small improvements."
+  - Preview it with `ruby scripts/release_notes.rb <version>`.
 
 Run the `App Store Metadata` workflow to sync the listing text without uploading a build. It also runs when files in this directory change on `main`. Text that belongs to a version already in review or live is skipped.
 
