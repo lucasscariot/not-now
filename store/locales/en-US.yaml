@@ -1,0 +1,61 @@
+# United States. Needed because the US storefront does not index English (U.K.).
+locale: en-US
+status: ready
+app_store:
+  name: "Not Now: Stop Impulse Buying"  # 28/30
+  subtitle: "No buy tracker and wait timer"  # 29/30
+  keywords: "spending,spend,wishlist,purchase,pause,mindful,money,save,later,think,before,habit,low,journal,log"  # 98/100
+  promotional_text: "About to buy something you didn't plan to? Save it here, wait a day, a week or a month, then decide. Free and open source, with no account and no ads."  # 150/170
+  privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
+  marketing_url: https://github.com/lucasscariot/not-now
+  support_url: https://github.com/lucasscariot/not-now/issues
+  # 1734/4000
+  description: |-
+    Want it? Not now. Save it, wait, then decide.
+
+    Not Now puts a pause between wanting something and buying it. Add the item, choose how long to wait, and get a reminder when the time is up. Still want it? Buy it. Changed your mind? Mark it Not Bought and watch the total you didn't spend add up.
+
+    SAVE IT INSTEAD OF BUYING IT
+    Type a name, or paste a product link and tap Fetch. If the store's page shares them, the name and price fill in for you.
+
+    CHOOSE YOUR WAIT
+    24 hours, 5, 7, 14 or 30 days. Set your usual wait once and every new item starts with it.
+
+    ONE REMINDER, WHEN IT'S TIME
+    Pick the time of day. You hear about each item once, when its wait is over.
+
+    DECIDE WITH A CLEAR HEAD
+    Bought or Not Bought, with no judgment either way. If you already know the answer, decide no before the wait ends.
+
+    SEE WHAT YOU DIDN'T SPEND
+    The home screen shows how much is at stake in the items you're still waiting on, and the total price of everything you chose not to buy.
+
+    NOTICE THE WHY
+    Tag what is driving it: FOMO, a discount, excitement, or you just want it. Add a note or photos.
+
+    PRIVATE, AND YOU CAN CHECK
+    No account, no ads, no analytics. Your list stays on your device. Not Now is open source, so anyone can read exactly what it does: github.com/lucasscariot/not-now
+
+    WHAT IT COSTS
+    Not Now is free. No subscription, no in-app purchases, no limit on how many items you pause.
+
+    GOOD TO KNOW
+    - Prices can be in USD, EUR or GBP. Totals are converted to your main currency with European Central Bank reference rates.
+    - Not Now is a wait list for purchases. It is not a budgeting app, it never connects to your bank, and it does not give financial advice.
+    - The Saved total adds up the prices you entered for items you decided not to buy.
+screenshots:
+  - file: 01-pause-before-you-buy
+    headline: "Pause before you buy."
+    subline: "Save what you want, wait out the urge, decide later."
+  - file: 02-save-it-in-seconds
+    headline: "Save it in seconds."
+    subline: "Paste a link and the name fills itself in. Add a price, pick a wait."
+  - file: 03-let-the-urge-cool-off
+    headline: "Let the urge cool off."
+    subline: "Wait a day, a week or a month. A reminder tells you when it is ready."
+  - file: 04-decide-with-a-clear-head
+    headline: "Decide with a clear head."
+    subline: "Bought or not bought. Every choice goes in your impulse log."
+  - file: 05-see-what-you-didnt-spend
+    headline: "See what you didn't spend."
+    subline: "No account, no ads, no tracking. Your log stays on your device."

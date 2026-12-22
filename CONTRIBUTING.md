@@ -32,6 +32,10 @@ fix(price): reject negative values
 chore(release): setup release automation
 ```
 
+## Positioning and App Store copy
+
+Read [`store/POSITIONING.md`](store/POSITIONING.md) before writing anything users see outside the app: the listing, screenshots, README or website. It covers the promise, the claims to avoid and the keyword strategy. Listing copy lives in `store/locales/`, one file per locale. When a change adds or removes a feature, a price or a currency, update those files in the same pull request.
+
 ## Releases
 
 Release Please watches commits pushed to `main`.

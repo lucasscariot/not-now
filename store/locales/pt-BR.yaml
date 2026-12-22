@@ -1,0 +1,62 @@
+# Hold until the app supports BRL. A shopping app that cannot take prices in reais will disappoint most Brazilian users. Portuguese (Brazil) is also indexed in the US.
+locale: pt-BR
+status: hold
+app_store:
+  name: "Not Now: Compras por impulso"  # 28/30
+  subtitle: "Lista de desejos com pausa"  # 26/30
+  keywords: "gastar,menos,gasto,economizar,dinheiro,comprar,consumo,consciente,esperar,wishlist,no,buy,spend"  # 95/100
+  promotional_text: "Prestes a comprar algo que não estava nos planos? Salve aqui, espere um dia, uma semana ou um mês e decida depois. Grátis, sem conta e sem anúncios."  # 148/170
+  privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
+  marketing_url: https://github.com/lucasscariot/not-now
+  support_url: https://github.com/lucasscariot/not-now/issues
+  # 1769/4000
+  description: |-
+    Quer comprar? Agora não. Salve, espere e depois decida.
+
+    O Not Now coloca uma pausa entre querer e comprar. Adicione o item, escolha quanto tempo esperar e receba um lembrete quando o prazo acabar. Ainda quer? Compre. Passou a vontade? Marque como não comprado e veja quanto você deixou de gastar.
+
+    SALVE EM VEZ DE COMPRAR
+    Digite o nome ou cole o link do produto e toque em Fetch. Se a página da loja informar, o nome e o preço são preenchidos sozinhos.
+
+    ESCOLHA A ESPERA
+    24 horas, 5, 7, 14 ou 30 dias. Defina uma vez a sua espera de sempre e todo item novo já começa com ela.
+
+    UM ÚNICO LEMBRETE, NA HORA CERTA
+    Escolha o horário. Você recebe um aviso por item, quando a espera termina.
+
+    DECIDA DE CABEÇA FRIA
+    Comprado ou não comprado, sem julgamento. Se já souber a resposta, você pode dizer não antes do fim do prazo.
+
+    VEJA O QUE VOCÊ NÃO GASTOU
+    A tela inicial mostra quanto somam os itens em espera e o preço total de tudo o que você decidiu não comprar.
+
+    ENTENDA O MOTIVO
+    Marque o que está por trás da vontade: medo de perder, um desconto, empolgação ou só vontade mesmo. Adicione uma nota ou fotos.
+
+    PRIVADO, E DÁ PARA CONFERIR
+    Sem conta, sem anúncios, sem análise de dados. Sua lista fica no seu aparelho. O Not Now tem código aberto, então qualquer pessoa pode ler o que ele faz: github.com/lucasscariot/not-now
+
+    QUANTO CUSTA
+    O Not Now é grátis. Sem assinatura, sem compras no app e sem limite de itens.
+
+    BOM SABER
+    - Por enquanto o app está em inglês.
+    - Os preços são registrados em USD, EUR ou GBP. Ainda não é possível usar reais.
+    - O Not Now é uma lista de espera para compras. Não é um app de orçamento, não se conecta ao seu banco e não oferece consultoria financeira.
+    - O total economizado soma os preços que você informou dos itens que decidiu não comprar.
+screenshots:
+  - file: 01-pause-before-you-buy
+    headline: "Uma pausa antes de comprar."
+    subline: "Salve o que você quer, deixe a vontade passar e decida depois."
+  - file: 02-save-it-in-seconds
+    headline: "Salve em segundos."
+    subline: "Cole um link e o nome aparece sozinho. Coloque o preço e escolha a espera."
+  - file: 03-let-the-urge-cool-off
+    headline: "Deixe a vontade esfriar."
+    subline: "Espere um dia, uma semana ou um mês. Um lembrete avisa você."
+  - file: 04-decide-with-a-clear-head
+    headline: "Decida de cabeça fria."
+    subline: "Comprado ou não comprado. Tudo fica no seu histórico."
+  - file: 05-see-what-you-didnt-spend
+    headline: "Veja o que você não gastou."
+    subline: "Sem conta, sem anúncios, sem rastreamento. Sua lista fica no seu aparelho."
