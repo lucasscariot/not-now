@@ -10,7 +10,7 @@ Not Now is a wait list for purchases. You save something you want to buy, choose
 | --- | --- |
 | Price | Free. There is no in-app purchase, subscription or paywall in the code, and no limit on items |
 | Languages | English only |
-| Currencies | EUR (default), GBP, USD |
+| Currencies | You can select EUR (default), GBP or USD. A fetched link keeps another currency if the shop's page declares its code, such as MXN |
 | Devices | iPhone and iPad, iOS 17 or later |
 | Data | Stored on the device. No account, ads, analytics or backend |
 | Network | The shop page you ask it to fetch, and the European Central Bank's daily exchange rates |
@@ -152,7 +152,7 @@ Apple's [localization table](https://developer.apple.com/help/app-store-connect/
 1. **English (U.K.) and English (U.S.)** together. The app is already in English and handles both currencies.
 2. **Spanish (Mexico)**, mainly for its US reach.
 3. **German, French, Italian, Spanish (Spain).** Euro prices work. The English interface will cost some downloads and ratings, and each description says so.
-4. **Portuguese (Brazil) and Japanese** wait until the app supports BRL and JPY. Japanese should also wait for a translated interface.
+4. **Portuguese (Brazil) and Japanese** wait until BRL and JPY can be selected in the app. Japanese should also wait for a translated interface.
 
 Promotional text can change without a review. In late December and January, when people start no-buy months, use this in English (142 characters):
 

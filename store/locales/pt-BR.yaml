@@ -1,4 +1,4 @@
-# Hold until the app supports BRL. A shopping app that cannot take prices in reais will disappoint most Brazilian users. Portuguese (Brazil) is also indexed in the US.
+# Hold until BRL can be selected in the app. A shopping app where you cannot choose reais will disappoint most Brazilian users. Portuguese (Brazil) is also indexed in the US.
 locale: pt-BR
 status: hold
 app_store:
@@ -9,7 +9,7 @@ app_store:
   privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
   marketing_url: https://github.com/lucasscariot/not-now
   support_url: https://github.com/lucasscariot/not-now/issues
-  # 1769/4000
+  # 1776/4000
   description: |-
     Quer comprar? Agora não. Salve, espere e depois decida.
 
@@ -41,7 +41,7 @@ app_store:
 
     BOM SABER
     - Por enquanto o app está em inglês.
-    - Os preços são registrados em USD, EUR ou GBP. Ainda não é possível usar reais.
+    - Você pode escolher USD, EUR ou GBP como moeda. O real ainda não está entre as opções.
     - O Not Now é uma lista de espera para compras. Não é um app de orçamento, não se conecta ao seu banco e não oferece consultoria financeira.
     - O total economizado soma os preços que você informou dos itens que decidiu não comprar.
 screenshots:

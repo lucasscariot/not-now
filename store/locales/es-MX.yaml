@@ -1,4 +1,4 @@
-# Mexico, and a second indexed locale in the US, so the keyword field mixes Spanish with English terms en-US has no room for. Pesos are not supported and the listing says so.
+# Mexico, and a second indexed locale in the US, so the keyword field mixes Spanish with English terms en-US has no room for. Pesos cannot be selected as a currency (a fetched link can still bring them in) and the listing says so.
 locale: es-MX
 status: ready
 app_store:
@@ -9,7 +9,7 @@ app_store:
   privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
   marketing_url: https://github.com/lucasscariot/not-now
   support_url: https://github.com/lucasscariot/not-now/issues
-  # 1833/4000
+  # 1841/4000
   description: |-
     ¿Lo quieres? Ahorita no. Guárdalo, espera y luego decide.
 
@@ -41,7 +41,7 @@ app_store:
 
     ANTES DE DESCARGAR
     - Por ahora la app está en inglés.
-    - Los precios se registran en USD, EUR o GBP. Todavía no se pueden usar pesos mexicanos.
+    - Puedes elegir USD, EUR o GBP como moneda. El peso mexicano todavía no está entre las opciones.
     - Not Now es una lista de espera para tus compras. No es una app de presupuesto, no se conecta a tu banco y no da asesoría financiera.
     - El total ahorrado suma los precios que tú registraste de lo que decidiste no comprar.
 screenshots:

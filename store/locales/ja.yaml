@@ -1,4 +1,4 @@
-# Hold until the app supports JPY and has a Japanese interface. Needs a native review before use.
+# Hold until JPY can be selected in the app and it has a Japanese interface. Needs a native review before use.
 locale: ja
 status: hold
 app_store:
@@ -9,7 +9,7 @@ app_store:
   privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
   marketing_url: https://github.com/lucasscariot/not-now
   support_url: https://github.com/lucasscariot/not-now/issues
-  # 918/4000
+  # 916/4000
   description: |-
     欲しい？でも、今じゃない。保存して、待って、それから決める。
 
@@ -41,7 +41,7 @@ app_store:
 
     ■ ご確認ください
     ・現在、アプリの表示は英語のみです。
-    ・価格はUSD、EUR、GBPで登録します。日本円にはまだ対応していません。
+    ・通貨はUSD、EUR、GBPから選べます。日本円はまだ選択できません。
     ・Not Nowは買い物の「待ちリスト」です。家計簿アプリではなく、銀行口座との連携や金融に関する助言は行いません。
     ・「Saved」の合計は、買わないと決めたものについて、ご自身が入力した価格を足したものです。
 screenshots:
