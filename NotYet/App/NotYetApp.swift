@@ -1,6 +1,8 @@
 import Foundation
+import StoreKit
 import SwiftData
 import SwiftUI
+import UIKit
 
 @main
 struct NotYetApp: App {
@@ -8,6 +10,8 @@ struct NotYetApp: App {
     private let modelContainer: ModelContainer
 
     init() {
+        ReviewPromptGate().recordLaunch()
+
         do {
             _ = try FileManager.default.url(
                 for: .applicationSupportDirectory,
@@ -43,11 +47,13 @@ struct NotYetApp: App {
 
 private struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.requestReview) private var requestReview
     @EnvironmentObject private var router: AppRouter
     @Query(sort: \PurchaseItem.createdAt, order: .reverse) private var items: [PurchaseItem]
 
     @State private var isShowingNewPurchase = false
     @State private var notificationWarning: String?
+    @State private var pendingReviewID: UUID?
 
     @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
 
@@ -66,6 +72,12 @@ private struct RootView: View {
                 .tag(AppTab.allItems)
         }
         .tint(AppTheme.accent)
+        .environment(\.onNotBoughtConfirmationSeen) {
+            pendingReviewID = UUID()
+        }
+        .task(id: pendingReviewID) {
+            await askForReviewIfAllowed()
+        }
         .sheet(isPresented: $isShowingNewPurchase) {
             NewPurchaseView { warning in
                 hasCompletedFirstCapture = true
@@ -91,6 +103,31 @@ private struct RootView: View {
         .onChange(of: router.selectedTab) { _, _ in
             updateReadiness()
         }
+    }
+
+    private func askForReviewIfAllowed() async {
+        guard pendingReviewID != nil else { return }
+
+        // Let the confirmation finish animating out so the prompt never covers it.
+        do {
+            try await Task.sleep(for: .milliseconds(600))
+        } catch {
+            return
+        }
+        guard !isShowingNewPurchase else { return }
+
+        let gate = ReviewPromptGate()
+        let decisionCount = (try? modelContext.fetch(FetchDescriptor<PurchaseItem>()))?
+            .filter(\.status.isDecided)
+            .count ?? 0
+        // Read the live state: an environment scenePhase would be stale inside this task.
+        guard gate.canAsk(
+            decisionCount: decisionCount,
+            isForeground: UIApplication.shared.applicationState == .active
+        ) else { return }
+
+        gate.recordAsk()
+        requestReview()
     }
 
     private func showNewPurchase() {
