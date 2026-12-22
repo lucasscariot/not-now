@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.8.1...not-yet-v0.9.0) (2026-12-22)
+
+
+### Features
+
+* **app-store:** generate what's new from the changelog ([#15](https://github.com/lucasscariot/not-now/issues/15)) ([42c0452](https://github.com/lucasscariot/not-now/commit/42c045204f5cf8f98579e426d7340896768f9ca4))
+* **review:** ask for a rating after a not bought decision ([#17](https://github.com/lucasscariot/not-now/issues/17)) ([6d6c512](https://github.com/lucasscariot/not-now/commit/6d6c512571cdb052ee547f94dc2f2c4abb5f4faf))
+
+
+### Bug Fixes
+
+* **app-store:** skip whats new before the first release ([#10](https://github.com/lucasscariot/not-now/issues/10)) ([62f50c6](https://github.com/lucasscariot/not-now/commit/62f50c6402832078d621edd3701e508f7ec1fd49))
+
 ## [0.8.1](https://github.com/lucasscariot/not-now/compare/not-yet-v0.8.0...not-yet-v0.8.1) (2026-07-15)
 
 
