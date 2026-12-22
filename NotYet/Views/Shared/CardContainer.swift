@@ -25,7 +25,7 @@ struct CardContainer<Content: View>: View {
     }
 }
 
-struct DecisionFeedback: Identifiable {
+struct DecisionFeedback: Identifiable, Equatable {
     enum Kind: Equatable {
         case notBought
         case bought
@@ -120,8 +120,15 @@ private struct DecisionFeedbackBanner: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Called once a "Not Bought" confirmation has left the screen.
+    /// Defaults to doing nothing, so a view presented without it stays safe.
+    @Entry var onNotBoughtConfirmationSeen: () -> Void = {}
+}
+
 private struct DecisionFeedbackOverlay: ViewModifier {
     @Binding var feedback: DecisionFeedback?
+    @Environment(\.onNotBoughtConfirmationSeen) private var onNotBoughtConfirmationSeen
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .top) {
@@ -135,6 +142,17 @@ private struct DecisionFeedbackOverlay: ViewModifier {
                 .padding(.top, AppSpacing.sm)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .zIndex(1)
+            }
+        }
+        .onChange(of: feedback) { previous, current in
+            if previous?.kind == .notBought && current == nil {
+                onNotBoughtConfirmationSeen()
+            }
+        }
+        .onDisappear {
+            // Closing the item detail takes the banner away before it times out.
+            if feedback?.kind == .notBought {
+                onNotBoughtConfirmationSeen()
             }
         }
     }

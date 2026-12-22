@@ -12,11 +12,13 @@
 		251F6626BEC0A2F41C22140F /* WaitOptionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A22F92A638D01FACF227F1 /* WaitOptionPicker.swift */; };
 		275DD4A19A6B26461351EC6E /* ScreenshotDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C7F47ECA431B81A68D9DD7 /* ScreenshotDemoTests.swift */; };
 		3208D4920D7809A4EE80F0F7 /* PriceInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FD414272994F032A44C463 /* PriceInputView.swift */; };
+		46D1AE7AC0592CDDB57F16FD /* ReviewPromptGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44F8B6F37FDC5AA676512C50 /* ReviewPromptGate.swift */; };
 		558250E2F39ADC6D8117FE1C /* MoneyFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B35549D123CF00CDB1BECEC /* MoneyFormatterTests.swift */; };
 		5AEAABDCCFF0ECD3D9356CB3 /* ExchangeRateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833207783AD4A5B48BC37D8C /* ExchangeRateService.swift */; };
 		620AF05FA11C44CE14810658 /* AllItemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0A93755E167D41B6EE3D85 /* AllItemsView.swift */; };
 		6AACB70A8F90144061E6A76A /* NewPurchaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EA7FCBF866D549462722A5 /* NewPurchaseView.swift */; };
 		6B407A9901A771DB68DB6490 /* ItemSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D68E8E860D865F724E2CE6 /* ItemSectionView.swift */; };
+		7133DE54C05211C0C9982AF2 /* ReviewPromptGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16719663AABB18EA2F5FD63 /* ReviewPromptGateTests.swift */; };
 		746EB0EC9DDA52DDE1582589 /* NotYetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8D5CE470E106571F5AED67 /* NotYetApp.swift */; };
 		75B35314EFCDE2115E1AB777 /* WaitingPurchasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6176121BB75382951135E5B2 /* WaitingPurchasesView.swift */; };
 		78276F279BFD82A5D652B987 /* ReadinessServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78DDFA6E635BA1DE238D5D60 /* ReadinessServiceTests.swift */; };
@@ -73,6 +75,7 @@
 		3382370C4FAABB68AA82F399 /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
 		3C112735B2DCF5F3607E78D4 /* NotYetTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotYetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		448CA9410E5443F1681C3473 /* WaitOptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitOptionTests.swift; sourceTree = "<group>"; };
+		44F8B6F37FDC5AA676512C50 /* ReviewPromptGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptGate.swift; sourceTree = "<group>"; };
 		479D6EB822878009941EE8EF /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
 		4A565E7A181512187B7D2062 /* DateFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormatting.swift; sourceTree = "<group>"; };
 		4AA772495B34CF7FA3D5A16F /* IconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconButton.swift; sourceTree = "<group>"; };
@@ -99,6 +102,7 @@
 		D3A22F92A638D01FACF227F1 /* WaitOptionPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitOptionPicker.swift; sourceTree = "<group>"; };
 		D5348D03AE59958C5687C502 /* MoneyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyFormatter.swift; sourceTree = "<group>"; };
 		E0CDF078BF880168BCFCBECB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E16719663AABB18EA2F5FD63 /* ReviewPromptGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptGateTests.swift; sourceTree = "<group>"; };
 		E77D63BD4FEC49EC67E8A630 /* PurchaseStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseStatus.swift; sourceTree = "<group>"; };
 		EBDF7D4995AD31392FB4408B /* ProductDetailsFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailsFetcher.swift; sourceTree = "<group>"; };
 		F86597F452F902B1E2D81B10 /* ProductDetailsFetcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailsFetcherTests.swift; sourceTree = "<group>"; };
@@ -146,6 +150,7 @@
 				6A2349257C44BD7459764A4E /* PurchaseItemService.swift */,
 				5756862340958417F4C566D5 /* PurchaseSummary.swift */,
 				4F955BA76F70A110D5F9E63D /* ReadinessService.swift */,
+				44F8B6F37FDC5AA676512C50 /* ReviewPromptGate.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -243,6 +248,7 @@
 				F86597F452F902B1E2D81B10 /* ProductDetailsFetcherTests.swift */,
 				6C218E0EAE0F9F1B58B4B91B /* PurchaseItemServiceTests.swift */,
 				78DDFA6E635BA1DE238D5D60 /* ReadinessServiceTests.swift */,
+				E16719663AABB18EA2F5FD63 /* ReviewPromptGateTests.swift */,
 				17C7F47ECA431B81A68D9DD7 /* ScreenshotDemoTests.swift */,
 				448CA9410E5443F1681C3473 /* WaitOptionTests.swift */,
 			);
@@ -382,6 +388,7 @@
 				FCB1E22221BAE46842FE6593 /* ProductDetailsFetcherTests.swift in Sources */,
 				B0127BA8EB86C1FE9FAB4E2A /* PurchaseItemServiceTests.swift in Sources */,
 				78276F279BFD82A5D652B987 /* ReadinessServiceTests.swift in Sources */,
+				7133DE54C05211C0C9982AF2 /* ReviewPromptGateTests.swift in Sources */,
 				275DD4A19A6B26461351EC6E /* ScreenshotDemoTests.swift in Sources */,
 				F86B517832B8C677E424B010 /* WaitOptionTests.swift in Sources */,
 			);
@@ -417,6 +424,7 @@
 				F9197542DA41F0909435DB30 /* PurchaseStatus.swift in Sources */,
 				BA2D81DFFCD590CB0BF56E15 /* PurchaseSummary.swift in Sources */,
 				A00498B3B03E1151A3BA158B /* ReadinessService.swift in Sources */,
+				46D1AE7AC0592CDDB57F16FD /* ReviewPromptGate.swift in Sources */,
 				FCA9F2C64A7C1838FFF689D7 /* ScreenshotDemo.swift in Sources */,
 				21ACF1DE021FB6EAC0C171E4 /* SettingsView.swift in Sources */,
 				A4D8C694A1531C6320D111A9 /* SummaryCardView.swift in Sources */,

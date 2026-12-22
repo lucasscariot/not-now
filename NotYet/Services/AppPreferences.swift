@@ -7,6 +7,9 @@ enum AppPreferences {
     static let reminderHourKey = "reminderHour"
     static let reminderMinuteKey = "reminderMinute"
     static let hasCompletedFirstCaptureKey = "hasCompletedFirstCapture"
+    static let launchCountKey = "launchCount"
+    static let reviewAskDatesKey = "reviewAskDates"
+    static let reviewLastAskedVersionKey = "reviewLastAskedVersion"
 
     static let defaultCurrencyCode = "EUR"
     static let defaultWaitOptionRawValue = WaitOption.fiveDays.rawValue
