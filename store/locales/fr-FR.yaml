@@ -1,0 +1,62 @@
+# France, Belgium and Switzerland (Canada uses fr-CA). French is also indexed in the US.
+locale: fr-FR
+status: ready
+app_store:
+  name: "Not Now : stop achat impulsif"  # 29/30
+  subtitle: "Liste d'envies avec délai"  # 25/30
+  keywords: "dépense,dépenser,zéro,argent,économiser,soldes,panier,wishlist,pause,attendre,réfléchir,no,buy,spend"  # 100/100
+  promotional_text: "Sur le point de craquer ? Notez l'article ici, attendez un jour, une semaine ou un mois, puis décidez. Gratuit, open source, sans compte ni publicité."  # 150/170
+  privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
+  marketing_url: https://github.com/lucasscariot/not-now
+  support_url: https://github.com/lucasscariot/not-now/issues
+  # 2017/4000
+  description: |-
+    Envie de l'acheter ? Pas maintenant. Notez-le, attendez, puis décidez.
+
+    Not Now installe une pause entre l'envie et l'achat. Ajoutez l'article, choisissez un délai et recevez un rappel quand il est écoulé. Vous le voulez toujours ? Achetez-le. L'envie est passée ? Marquez-le comme non acheté et voyez grimper la somme que vous n'avez pas dépensée.
+
+    NOTEZ-LE AU LIEU DE L'ACHETER
+    Saisissez un nom, ou collez le lien du produit et touchez Fetch. Si la page de la boutique les fournit, le nom et le prix se remplissent tout seuls.
+
+    CHOISISSEZ VOTRE DÉLAI
+    24 heures, 5, 7, 14 ou 30 jours. Réglez une fois votre délai habituel, chaque nouvel article le reprend.
+
+    UN SEUL RAPPEL, AU BON MOMENT
+    Choisissez l'heure. Vous êtes prévenu une fois par article, à la fin du délai.
+
+    DÉCIDEZ À TÊTE REPOSÉE
+    Acheté ou non acheté, sans jugement. Si vous connaissez déjà la réponse, dites non avant la fin du délai.
+
+    VOYEZ CE QUE VOUS N'AVEZ PAS DÉPENSÉ
+    L'écran d'accueil affiche le montant en jeu dans les articles en attente et le prix total de tout ce que vous avez choisi de ne pas acheter.
+
+    COMPRENEZ L'ENVIE
+    Indiquez ce qui vous pousse : peur de rater l'occasion, promotion, excitation ou simple envie. Ajoutez une note ou des photos.
+
+    PRIVÉ, ET VÉRIFIABLE
+    Pas de compte, pas de publicité, pas de mesure d'audience. Votre liste reste sur votre appareil. Not Now est open source : chacun peut lire exactement ce que fait l'app sur github.com/lucasscariot/not-now
+
+    COMBIEN ÇA COÛTE
+    Not Now est gratuit. Pas d'abonnement, pas d'achat intégré, pas de limite d'articles.
+
+    BON À SAVOIR
+    - L'app est en anglais pour le moment.
+    - Les prix se saisissent en EUR, GBP ou USD. Les totaux sont convertis dans votre devise principale aux taux de référence de la Banque centrale européenne.
+    - Not Now est une liste d'attente pour vos achats. Ce n'est pas une app de budget, elle ne se connecte jamais à votre banque et ne donne aucun conseil financier.
+    - Le total économisé additionne les prix que vous avez saisis pour les articles non achetés.
+screenshots:
+  - file: 01-pause-before-you-buy
+    headline: "Une pause avant d'acheter."
+    subline: "Notez l'envie, laissez-la passer, décidez plus tard."
+  - file: 02-save-it-in-seconds
+    headline: "Noté en quelques secondes."
+    subline: "Collez un lien, le nom se remplit tout seul. Ajoutez le prix et le délai."
+  - file: 03-let-the-urge-cool-off
+    headline: "Laissez l'envie retomber."
+    subline: "Un jour, une semaine ou un mois. Un rappel vous prévient."
+  - file: 04-decide-with-a-clear-head
+    headline: "Décidez à tête reposée."
+    subline: "Acheté ou non acheté. Chaque choix rejoint votre journal."
+  - file: 05-see-what-you-didnt-spend
+    headline: "Voyez ce que vous n'avez pas dépensé."
+    subline: "Ni compte, ni pub, ni pistage. Votre liste reste sur votre appareil."

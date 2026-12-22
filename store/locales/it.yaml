@@ -1,0 +1,62 @@
+# Italy and Italian-speaking Switzerland.
+locale: it
+status: ready
+app_store:
+  name: "Not Now: Acquisti impulsivi"  # 27/30
+  subtitle: "Lista desideri con attesa"  # 25/30
+  keywords: "spese,spendere,meno,risparmiare,soldi,carrello,comprare,pausa,sfizio,evitare,wishlist,no,buy,spend"  # 98/100
+  promotional_text: "Stai per comprare qualcosa che non avevi previsto? Salvalo qui, aspetta un giorno, una settimana o un mese, poi decidi. Gratis, senza account né pubblicità."  # 156/170
+  privacy_url: https://github.com/lucasscariot/not-now/blob/main/PRIVACY.md
+  marketing_url: https://github.com/lucasscariot/not-now
+  support_url: https://github.com/lucasscariot/not-now/issues
+  # 1940/4000
+  description: |-
+    Lo vuoi? Non ora. Salvalo, aspetta, poi decidi.
+
+    Not Now mette una pausa tra il desiderio e l'acquisto. Aggiungi l'articolo, scegli quanto aspettare e ricevi un promemoria quando il tempo è scaduto. Lo vuoi ancora? Compralo. Ti è passata? Segnalo come non acquistato e guarda quanto non hai speso.
+
+    SALVALO INVECE DI COMPRARLO
+    Scrivi un nome, oppure incolla il link del prodotto e tocca Fetch. Se la pagina del negozio li fornisce, nome e prezzo si compilano da soli.
+
+    SCEGLI L'ATTESA
+    24 ore, 5, 7, 14 o 30 giorni. Imposta una volta la tua attesa abituale e ogni nuovo articolo partirà da lì.
+
+    UN SOLO PROMEMORIA, AL MOMENTO GIUSTO
+    Scegli l'ora del giorno. Ricevi un avviso per articolo, quando l'attesa è finita.
+
+    DECIDI A MENTE FREDDA
+    Acquistato o non acquistato, senza giudizi. Se conosci già la risposta, puoi dire di no prima della fine dell'attesa.
+
+    GUARDA QUANTO NON HAI SPESO
+    La schermata iniziale mostra quanto vale ciò che è in attesa e il prezzo totale di tutto quello che hai scelto di non comprare.
+
+    CAPISCI IL PERCHÉ
+    Indica cosa ti spinge: la paura di perdere l'occasione, uno sconto, l'entusiasmo o un semplice sfizio. Aggiungi una nota o delle foto.
+
+    PRIVATA, E PUOI VERIFICARLO
+    Nessun account, nessuna pubblicità, nessuna analisi dei dati. La tua lista resta sul tuo dispositivo. Not Now è open source, quindi chiunque può leggere cosa fa: github.com/lucasscariot/not-now
+
+    QUANTO COSTA
+    Not Now è gratis. Nessun abbonamento, nessun acquisto in-app, nessun limite di articoli.
+
+    BUONO A SAPERSI
+    - Per ora l'app è in inglese.
+    - I prezzi si inseriscono in EUR, GBP o USD. I totali vengono convertiti nella tua valuta principale con i tassi di riferimento della Banca centrale europea.
+    - Not Now è una lista d'attesa per gli acquisti. Non è un'app di budget, non si collega alla tua banca e non offre consulenza finanziaria.
+    - Il totale risparmiato somma i prezzi che hai inserito per gli articoli che hai deciso di non comprare.
+screenshots:
+  - file: 01-pause-before-you-buy
+    headline: "Una pausa prima di comprare."
+    subline: "Salva ciò che vuoi, lascia passare l'impulso, decidi dopo."
+  - file: 02-save-it-in-seconds
+    headline: "Salvalo in pochi secondi."
+    subline: "Incolla un link e il nome si compila da solo. Aggiungi prezzo e attesa."
+  - file: 03-let-the-urge-cool-off
+    headline: "Lascia raffreddare l'impulso."
+    subline: "Un giorno, una settimana o un mese. Poi arriva un promemoria."
+  - file: 04-decide-with-a-clear-head
+    headline: "Decidi a mente fredda."
+    subline: "Acquistato o non acquistato. Ogni scelta resta nel registro."
+  - file: 05-see-what-you-didnt-spend
+    headline: "Guarda quanto non hai speso."
+    subline: "Niente account, pubblicità o tracciamento. Tutto resta sul tuo dispositivo."
