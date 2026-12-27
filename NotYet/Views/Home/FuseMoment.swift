@@ -43,6 +43,8 @@ struct FuseOverlay: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isVisible = false
+    /// The buttons underneath are hidden, so no tap may reach them until they show again.
+    @State private var blocksTouches = false
     @State private var hasBurst = false
     @State private var burnt: CGFloat = 0
     @State private var message = ""
@@ -66,7 +68,14 @@ struct FuseOverlay: View {
                 .padding(AppSpacing.lg)
             }
         }
-        .allowsHitTesting(false)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if phase == .burst {
+                phase = .idle
+            }
+        }
+        .allowsHitTesting(blocksTouches)
         .accessibilityHidden(true)
         .task(id: phase) {
             await run(phase)
@@ -74,6 +83,7 @@ struct FuseOverlay: View {
         .onDisappear {
             phase = .idle
             isVisible = false
+            blocksTouches = false
         }
     }
 
@@ -84,11 +94,14 @@ struct FuseOverlay: View {
             withAnimation(.easeOut(duration: 0.25)) {
                 isVisible = false
             }
+            guard await wait(0.35) else { return }
+            blocksTouches = false
 
         case .burning:
             guard await wait(FuseMoment.lightingDelay) else { return }
             burnt = 0
             hasBurst = false
+            blocksTouches = true
             message = FuseMoment.message(on: Date())
             withAnimation(.easeIn(duration: 0.25)) {
                 isVisible = true
