@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   commitlint:
-    runs-on: ubuntu-latest
+    # This repository is public: code from a fork never runs on the Mac.
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "macOS", "ARM64", "not-now-mac"]') || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -48,3 +48,9 @@ When releasable commits exist, it opens or updates a release PR that updates:
 - `Config/Version.xcconfig`
 
 Merging the release PR creates the GitHub release and tag.
+
+## CI
+
+Jobs run on the maintainer's Mac, through this repository's `not-now-mac` runner. `scripts/ci/install-runner.sh` installs or recovers it as a launchd user service in `~/.local/share/github-actions/not-now`. Jobs queue while the Mac is off or logged out.
+
+Pull requests from forks are checked on a GitHub-hosted runner instead, and wait for the maintainer's approval. Maintainers: read any change under `.github/` before approving a fork's run, because a workflow edited in a fork could ask for the Mac.
