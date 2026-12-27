@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var isShowingSettings = false
     @State private var decisionFeedback: DecisionFeedback?
     @State private var exchangeRates: ExchangeRateTable?
+    @State private var fusePhase = FuseMoment.Phase.idle
 
     @AppStorage(AppPreferences.defaultCurrencyCodeKey) private var mainCurrencyCode = AppPreferences.defaultCurrencyCode
     @AppStorage(AppPreferences.hasCompletedFirstCaptureKey) private var hasCompletedFirstCapture = false
@@ -87,6 +88,9 @@ struct HomeView: View {
                 SettingsView()
             }
             .decisionFeedbackOverlay($decisionFeedback)
+            .overlay {
+                FuseOverlay(phase: $fusePhase)
+            }
         }
     }
 
@@ -102,6 +106,7 @@ struct HomeView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
+                .lightsFuseWhenHeld($fusePhase)
 
             Spacer()
 
