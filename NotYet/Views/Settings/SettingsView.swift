@@ -30,6 +30,10 @@ struct SettingsView: View {
                     currencyCard
                     delayCard
                     reminderCard
+
+                    if UIApplication.shared.supportsAlternateIcons {
+                        AppIconCard()
+                    }
                 }
                 .padding(AppSpacing.md)
             }

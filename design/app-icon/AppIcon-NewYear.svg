@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Not Now, New Year</title>
+  <!-- Master for the New Year alternate icon: the fuse has gone off around the pause,
+       with the longest ray at midnight. Built from AppIcon.svg.
+       Export at 1024x1024, opaque and square, to the matching .appiconset. -->
+  <defs>
+    <radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="720"><stop offset="0" stop-color="#2a2f7a"/><stop offset="0.55" stop-color="#12164a"/><stop offset="1" stop-color="#070a1c"/></radialGradient>
+    <linearGradient id="barL" gradientUnits="userSpaceOnUse" x1="0" y1="342" x2="0" y2="682"><stop offset="0" stop-color="#4a9bff"/><stop offset="1" stop-color="#3fe0a8"/></linearGradient>
+    <linearGradient id="barR" gradientUnits="userSpaceOnUse" x1="0" y1="342" x2="0" y2="682"><stop offset="0" stop-color="#4a9bff"/><stop offset="0.45" stop-color="#3d7dff"/><stop offset="1" stop-color="#ff7d5e"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <path d="M501.9 244L484 66A28 28 0 0 1 540 66L522.1 244Z" fill="#ffd26a"/>
+  <path d="M574.4 251.3L581.7 174.5A20 20 0 0 1 620.4 184.9L588.3 255Z" fill="#ffb95c"/>
+  <path d="M637.3 274.9L691.8 144.7A28 28 0 0 1 740.2 172.7L654.7 284.9Z" fill="#ffa04f"/>
+  <path d="M696.4 317.4L741.1 254.6A20 20 0 0 1 769.4 282.9L706.6 327.6Z" fill="#ff8e4d"/>
+  <path d="M739.1 369.3L851.3 283.8A28 28 0 0 1 879.3 332.2L749.1 386.7Z" fill="#ff7c4c"/>
+  <path d="M769 435.7L839.1 403.6A20 20 0 0 1 849.5 442.3L772.7 449.6Z" fill="#ff6a4a"/>
+  <path d="M780 501.9L920 484A28 28 0 0 1 920 540L780 522.1Z" fill="#ff7a4d"/>
+  <path d="M772.7 574.4L849.5 581.7A20 20 0 0 1 839.1 620.4L769 588.3Z" fill="#ff8a4f"/>
+  <path d="M749.1 637.3L879.3 691.8A28 28 0 0 1 851.3 740.2L739.1 654.7Z" fill="#ff9a52"/>
+  <path d="M706.6 696.4L769.4 741.1A20 20 0 0 1 741.1 769.4L696.4 706.6Z" fill="#ffb65e"/>
+  <path d="M654.7 739.1L740.2 851.3A28 28 0 0 1 691.8 879.3L637.3 749.1Z" fill="#ffd26a"/>
+  <path d="M588.3 769L620.4 839.1A20 20 0 0 1 581.7 849.5L574.4 772.7Z" fill="#d2d973"/>
+  <path d="M522.1 780L540 920A28 28 0 0 1 484 920L501.9 780Z" fill="#a5e07c"/>
+  <path d="M449.6 772.7L442.3 849.5A20 20 0 0 1 403.6 839.1L435.7 769Z" fill="#6ddb8e"/>
+  <path d="M386.7 749.1L332.2 879.3A28 28 0 0 1 283.8 851.3L369.3 739.1Z" fill="#35d6a0"/>
+  <path d="M327.6 706.6L282.9 769.4A20 20 0 0 1 254.6 741.1L317.4 696.4Z" fill="#30c4b8"/>
+  <path d="M284.9 654.7L172.7 740.2A28 28 0 0 1 144.7 691.8L274.9 637.3Z" fill="#2ab2d0"/>
+  <path d="M255 588.3L184.9 620.4A20 20 0 0 1 174.5 581.7L251.3 574.4Z" fill="#249fe7"/>
+  <path d="M244 522.1L104 540A28 28 0 0 1 104 484L244 501.9Z" fill="#1f8dff"/>
+  <path d="M251.3 449.6L174.5 442.3A20 20 0 0 1 184.9 403.6L255 435.7Z" fill="#2f94ff"/>
+  <path d="M274.9 386.7L144.7 332.2A28 28 0 0 1 172.7 283.8L284.9 369.3Z" fill="#3f9cff"/>
+  <path d="M317.4 327.6L254.6 282.9A20 20 0 0 1 282.9 254.6L327.6 317.4Z" fill="#4fa3ff"/>
+  <path d="M369.3 284.9L283.8 172.7A28 28 0 0 1 332.2 144.7L386.7 274.9Z" fill="#8cc4ff"/>
+  <path d="M435.7 255L403.6 184.9A20 20 0 0 1 442.3 174.5L449.6 251.3Z" fill="#fff3dc"/>
+  <rect x="360" y="342" width="122" height="340" rx="61" fill="url(#barL)"/>
+  <rect x="542" y="342" width="122" height="340" rx="61" fill="url(#barR)"/>
+</svg>
