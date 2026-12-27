@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.9.0...not-yet-v0.10.0) (2026-12-27)
+
+
+### Features
+
+* **icon:** redraw the app icon and add a New Year alternative ([#18](https://github.com/lucasscariot/not-now/issues/18)) ([8a7c3a1](https://github.com/lucasscariot/not-now/commit/8a7c3a1feb3f30c4c08ea7fc28e750fe4c103dff))
+
 ## [0.9.0](https://github.com/lucasscariot/not-now/compare/not-yet-v0.8.1...not-yet-v0.9.0) (2026-12-22)
 
 
